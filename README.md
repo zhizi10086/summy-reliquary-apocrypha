@@ -8,7 +8,8 @@ NeoForge 21.1.265+｜ JEI 19.70.0.469（可选，仅提供获取信息页）
 
 > **创作来源澄清**：SRA 是 Summy Reliquary 的独立扩展包，与《以撒的结合》无任何关联；新约与凋亡的题材、名词和机制设计灵感参考《明日方舟》。本模组全部贴图均由本模组美术自行绘制，未使用第三方游戏贴图。
 
-> **当前版本**：`0.1.5-neoforge`。要求 SR `2.0.0-neoforge+`；三类固定真伤接入 SR 破限伤黑名单，可突破第三方单笔上限与金额折算，
+> **当前版本**：`0.1.6-neoforge`。要求 SR `2.0.0-neoforge+`。与「圣心」搭配时推荐 SR `2.0.2-neoforge`，其中包含末影龙箭矢追踪修复。
+> 三类固定真伤可突破第三方单笔上限与金额折算，末影龙部件上的实体落箭按原版规则结算。
 > 但不会获得 SR 七罪 / 七德 / 最终倍率或 SE 死神祝福。配置共 48 项，网络协议为 `"3"`，客户端与服务端须一同升级；
 > SRA 自有 10 个 Curio 栏位不变，SR 2.0 下服务端总加载数为 28。
 > 0.1.4 起，同一玩家在同一 tick 对同一目标最多触发一次新约/比翼判定；SE 死亡之眼不会传入新约派生金额。
@@ -300,8 +301,8 @@ NeoForge 21.1.265+｜ JEI 19.70.0.469（可选，仅提供获取信息页）
 **0.1.4 配置迁移**：`log_trigger` 从 `[new_testament]` 移到 `[general]`，键名和默认值不变。旧位置的值不会自动迁移。
 
 **固定真伤口径**：落箭、圣光矢与凋亡元素伤害同时登记在 SR `#summy-reliquary:fixed_true_damage_no_bonus`
-和 SE `#summy_enchantment:no_deaths_blessing_outgoing`。它们经 `TrueDamageLimits.hurt` 破除第三方上限，
-但 SR 七罪 / 七德 / 最终倍率和 SE 死神祝福都不参与；SRA 的 LOWEST 钉值仍是最终防线。
+和 SE `#summy_enchantment:no_deaths_blessing_outgoing`。常规命中经 `TrueDamageLimits.hurt` 破除第三方上限，
+并排除 SR 七罪 / 七德 / 最终倍率和 SE 死神祝福。新约实体落箭命中末影龙时，由实际命中的部件处理原版伤害折算与停栖免疫。
 
 ### 调试日志
 
