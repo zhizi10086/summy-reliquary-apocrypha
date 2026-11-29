@@ -43,6 +43,8 @@ public final class NewTestamentEffect {
 	private static boolean lastArrowHitHoly;
 	// 同上：这一击箭上携带的钉住值（只为日志措辞用，不参与任何玩法判定）
 	private static float lastArrowHitPinnedValue;
+	// 同上：这一击是否由实际龙部件折算（只影响日志措辞）。
+	private static boolean lastArrowHitDragonPart;
 	/** 同一次物理射击可能由多重射击/幻影箭产生多支箭；同一目标每个 tick 只允许消费一次。 */
 	private static final Set<ShotKey> PROCESSED_SHOTS = new HashSet<>();
 
@@ -62,15 +64,15 @@ public final class NewTestamentEffect {
 			return;
 		}
 
-		// ① 本模组投掷物（落箭 / 圣光矢）的命中：先把金额钉回携带值，再记下本击金额供实体打日志；
+		// ① 本模组投掷物（落箭 / 圣光矢）的命中：钉回携带值（实际龙部件除外），并记录日志金额；
 		//    这两者自身都不再触发新约
 		Entity directEntity = event.getSource().getDirectEntity();
 		if (directEntity instanceof NewTestamentArrow arrow) {
-			recordOurArrowHit(event, arrow.pinnedDamage(), false);
+			recordOurArrowHit(event, arrow.pinnedDamage(), false, arrow.isDragonPartImpact(event.getSource()));
 			return;
 		}
 		if (directEntity instanceof HolyArrow arrow) {
-			recordOurArrowHit(event, arrow.pinnedDamage(), true);
+			recordOurArrowHit(event, arrow.pinnedDamage(), true, false);
 			return;
 		}
 
@@ -267,18 +269,19 @@ public final class NewTestamentEffect {
 	}
 
 	/**
-	 * 本模组投掷物（落箭 / 圣光矢）的命中：把金额钉回携带值，并记下本击金额供实体打日志用。
+	 * 记录派生箭伤害事件的金额。实体落箭命中龙部件时保留原版折算，其余携带固定值的命中照常回写。
 	 *
 	 * <p>钉住的原理：SR 的七罪 / 七德与最终倍率乘区在 NORMAL 优先级已经把它放大过，
 	 * 这里（LOWEST，且排在同优先级的 SR 处理器之前）改回钉住值 —— 于是最终落地金额
 	 * 正好是触发那一刻算出来的数（迅羽档 = 触发箭金额的 N%；圣光矢 = 触发箭金额 + 配置加成）。
 	 */
-	private static void recordOurArrowHit(LivingHurtEvent event, float pinned, boolean holy) {
-		if (pinned > 0.0F && !event.isCanceled()) {
+	private static void recordOurArrowHit(LivingHurtEvent event, float pinned, boolean holy, boolean dragonPart) {
+		if (!dragonPart && pinned > 0.0F && !event.isCanceled()) {
 			event.setAmount(pinned);
 		}
 		lastArrowHitHoly = holy;
 		lastArrowHitPinnedValue = pinned;
+		lastArrowHitDragonPart = dragonPart;
 		lastArrowHitAmount = event.isCanceled() ? 0.0F : event.getAmount();
 	}
 
@@ -471,7 +474,7 @@ public final class NewTestamentEffect {
 			return;
 		}
 		// 钉住档不能写「各类倍率后」（那是被改回之前的口径），按实际来源措辞
-		String basis = hitBasis(lastArrowHitHoly, lastArrowHitPinnedValue);
+		String basis = lastArrowHitDragonPart ? "原版龙部件结算" : hitBasis(lastArrowHitHoly, lastArrowHitPinnedValue);
 		// 前缀按箭种区分：圣光矢不要写成「落箭命中」，否则日志里两类命中没法分开筛
 		String label = lastArrowHitHoly ? "圣光矢命中" : "落箭命中";
 		Apocrypha.LOGGER.info(String.format(
