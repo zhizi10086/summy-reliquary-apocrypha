@@ -13,6 +13,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -70,6 +71,8 @@ public class NewTestamentArrow extends AbstractArrow {
 	 * 命中实体时直接消失、不再结算伤害、也不记命中行。
 	 */
 	private boolean visualOnly;
+	/** 仅在实体落箭同步结算龙部件时有效，供伤害事件识别这一次调用。 */
+	private DamageSource dragonPartDamageSource;
 
 	public NewTestamentArrow(EntityType<? extends NewTestamentArrow> type, Level level) {
 		super(type, level);
@@ -142,13 +145,15 @@ public class NewTestamentArrow extends AbstractArrow {
 			discard();
 			return;
 		}
+		Entity hit = result.getEntity();
+		EnderDragonPart dragonPart = hit instanceof EnderDragonPart part ? part : null;
+		Entity recipient = dragonPart != null ? dragonPart.getParent() : hit;
 		if (!(level() instanceof ServerLevel serverLevel)
 				|| !(getOwner() instanceof ServerPlayer shooter)
-				|| !(result.getEntity() instanceof LivingEntity target)
+				|| !(recipient instanceof LivingEntity target)
 				|| target == shooter) {
 			// 静默丢弃是个"看不见的坑"：命中射手本人 / 命中非生物时箭会凭空消失，调试时得留痕
 			if (ApocryphaConfig.logTrigger() && !level().isClientSide()) {
-				Entity hit = result.getEntity();
 				String reason = hit == getOwner() ? "射手本人" : "非生物目标";
 				Apocrypha.LOGGER.info(String.format("[新约] 落箭丢弃：命中 %s（原因：%s）、位置 (%.2f,%.2f,%.2f)",
 						hit.getName().getString(), reason, getX(), getY(), getZ()));
@@ -164,7 +169,9 @@ public class NewTestamentArrow extends AbstractArrow {
 		// （伤害减免交给伤害类型的 bypasses_* 标签）
 		float damage = pinnedDamage > 0.0F
 				? pinnedDamage : (float) ApocryphaConfig.arrowDamage();
-		boolean landedHit = resolveImpact(serverLevel, shooter, target, damage);
+		boolean landedHit = dragonPart != null
+				? resolveDragonPartImpact(target, dragonPart, damageSource(serverLevel, shooter), damage)
+				: resolveImpact(serverLevel, shooter, target, damage);
 		// 真伤不留帧：命中后再清一次，避免把无敌帧留给同批的其它落箭与随后落下的近战/箭矢。
 		// 只在真的打中时清 —— 被免疫/没落地时不该剥掉目标自己的保护帧。
 		if (landedHit) {
@@ -182,11 +189,35 @@ public class NewTestamentArrow extends AbstractArrow {
 	}
 
 	/**
-	 * 命中结算的唯一内部路径：正式命中与开发自检共用这里的清帧和固定真伤入口。
+	 * 普通目标的正式命中与开发自检共用这里的清帧和固定真伤入口。
 	 */
 	private boolean resolveImpact(ServerLevel level, ServerPlayer shooter, LivingEntity target, float damage) {
 		target.invulnerableTime = 0;
 		return TrueDamageLimits.hurt(target, damageSource(level, shooter), damage);
+	}
+
+	private boolean resolveDragonPartImpact(LivingEntity dragon, EnderDragonPart part, DamageSource source, float damage) {
+		if (damage <= 0.0F) {
+			return false;
+		}
+		int invulnerableTime = dragon.invulnerableTime;
+		dragon.invulnerableTime = 0;
+		dragonPartDamageSource = source;
+		boolean accepted = false;
+		try {
+			// 实际部件处理阶段拒伤和部位折算，跳过会补回折算差额的通用真伤入口。
+			accepted = part.hurt(source, damage);
+			return accepted;
+		} finally {
+			dragonPartDamageSource = null;
+			if (!accepted) {
+				dragon.invulnerableTime = invulnerableTime;
+			}
+		}
+	}
+
+	public boolean isDragonPartImpact(DamageSource source) {
+		return source != null && source == dragonPartDamageSource;
 	}
 
 	/**

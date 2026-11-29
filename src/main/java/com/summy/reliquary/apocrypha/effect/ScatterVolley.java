@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -156,8 +157,18 @@ public final class ScatterVolley {
 		PENDING.removeIf(pending -> pending.shooter.equals(shooter));
 	}
 
-	/** 目标当前的中心点（x/z 取实体中心、y 取包围盒顶部）；延迟补发落箭时用来登记"触发瞬间的中心点" */
+	/** 目标当前的落箭基准，用于每支箭的生成和延迟补发的位置回退。 */
 	public static Vec3 centerOf(LivingEntity target) {
+		if (target instanceof EnderDragon dragon) {
+			// 龙本体的包围盒高于实际可碰撞的躯干，按躯干顶面计算起点和头顶空间。
+			for (var part : dragon.getSubEntities()) {
+				if ("body".equals(part.name)) {
+					var box = part.getBoundingBox();
+					Vec3 center = box.getCenter();
+					return new Vec3(center.x, box.maxY, center.z);
+				}
+			}
+		}
 		return new Vec3(target.getX(), target.getBoundingBox().maxY, target.getZ());
 	}
 
