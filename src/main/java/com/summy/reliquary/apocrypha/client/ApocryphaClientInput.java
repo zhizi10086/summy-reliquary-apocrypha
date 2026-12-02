@@ -92,6 +92,11 @@ public final class ApocryphaClientInput {
 		settings = serverSettings;
 	}
 
+	/** 当前连接允许的空中跳跃次数，未收到同步或模组禁用时为 0。 */
+	public static int airJumpLimit() {
+		return settings == null || !settings.enabled() ? 0 : settings.jumps();
+	}
+
 	@SubscribeEvent
 	public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
 		settings = null;

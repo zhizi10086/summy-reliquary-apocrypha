@@ -8,7 +8,6 @@ import com.summy.reliquary.item.CurioItemSupport;
 import com.summy.reliquary.item.ReliquaryTooltips;
 import com.summy.reliquary.text.ReliquaryFaction;
 import com.summy.reliquary.text.SinTexts;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
@@ -29,7 +28,7 @@ import java.util.List;
  * ② 减疗从 50% 提升到 95%；③ 目标受到的（非本模组元素）最终伤害 +30%（见 {@code effect/Apoptosis}）。
  */
 public class FinalSongItem extends Item implements ApocryphaKeptCurioItem {
-	/** 暗红（恶魔线经文用色） */
+	/** 暗红（恶魔低语用色） */
 	private static final int DARK_RED = 0xD86A6A;
 
 	public FinalSongItem(Properties properties) {
@@ -58,9 +57,6 @@ public class FinalSongItem extends Item implements ApocryphaKeptCurioItem {
 		ReliquaryTooltips.add(tooltip,
 				Component.translatable("item.summy-reliquary-apocrypha.final_song.desc.1")
 						.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(DARK_RED)).withItalic(true)));
-		ReliquaryTooltips.add(tooltip,
-				Component.translatable("item.summy-reliquary-apocrypha.final_song.desc.2")
-						.withStyle(ChatFormatting.GRAY));
 
 		// 没有恶魔标记：只显示名字 + 门槛提示行，不剧透功能
 		if (ReliquaryTooltips.demonLocked()) {
