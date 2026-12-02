@@ -15,6 +15,7 @@ import com.summy.reliquary.apocrypha.effect.WitheredBrush;
 import com.summy.reliquary.apocrypha.entity.HolyArrow;
 import com.summy.reliquary.apocrypha.entity.NewTestamentArrow;
 import com.summy.reliquary.apocrypha.integration.SummyEnchantmentRef;
+import com.summy.reliquary.apocrypha.item.InverseFeatherHoverItem;
 import com.summy.reliquary.apocrypha.loot.ApocryphaAcquisition;
 import com.summy.reliquary.apocrypha.net.AirJumpSettingsMessage;
 import com.summy.reliquary.apocrypha.net.ApocryphaNetworking;
@@ -252,6 +253,16 @@ public final class ApocryphaDevCheck {
 			var settings = ApocryphaClientInput.receivedSettingsForTest();
 			check("客户端收到协议 4 的空跳配置", settings != null && "4".equals(ApocryphaNetworking.protocolVersion()),
 					"settings=" + settings);
+			ApocryphaClientInput.acceptSettings(new AirJumpSettingsMessage(true, 0, 0.5D));
+			var zeroJumpLines = InverseFeatherHoverItem.shiftLines();
+			String zeroJumpText = zeroJumpLines.get(zeroJumpLines.size() - 1).getString();
+			ApocryphaClientInput.acceptSettings(new AirJumpSettingsMessage(true, 3, 0.5D));
+			var threeJumpLines = InverseFeatherHoverItem.shiftLines();
+			String threeJumpText = threeJumpLines.get(threeJumpLines.size() - 1).getString();
+			ApocryphaClientInput.acceptSettings(settings);
+			check("逆羽提示随服务端空跳次数变化",
+					zeroJumpText.matches(".*\\b0\\b.*") && threeJumpText.matches(".*\\b3\\b.*"),
+					"zero=" + zeroJumpText + ", three=" + threeJumpText);
 			int fakeId = Integer.MAX_VALUE - 7;
 			ApoptosisBarState.accept(fakeId, 0.0F, 0, 60, 240, 120);
 			check("凋亡条按专服给的时长显示抵抗进度",

@@ -1,5 +1,6 @@
 package com.summy.reliquary.apocrypha.item;
 
+import com.summy.reliquary.apocrypha.client.ApocryphaClientInput;
 import com.summy.reliquary.apocrypha.config.ApocryphaConfig;
 import com.summy.reliquary.apocrypha.text.ApocryphaText;
 import com.summy.reliquary.apocrypha.slot.ApocryphaSlots;
@@ -7,7 +8,6 @@ import com.summy.reliquary.item.CurioItemSupport;
 import com.summy.reliquary.item.ReliquaryTooltips;
 import com.summy.reliquary.text.ReliquaryFaction;
 import com.summy.reliquary.text.SinTexts;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
@@ -57,9 +57,6 @@ public class InverseFeatherHoverItem extends Item implements ApocryphaKeptCurioI
 		ReliquaryTooltips.add(tooltip,
 				Component.translatable("item.summy-reliquary-apocrypha.inverse_feather_hover.desc.1")
 						.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(PALE_GOLD)).withItalic(true)));
-		ReliquaryTooltips.add(tooltip,
-				Component.translatable("item.summy-reliquary-apocrypha.inverse_feather_hover.desc.2")
-						.withStyle(ChatFormatting.GRAY));
 
 		// 缺天使标记：只显示名字 + 门槛提示行，不剧透功能
 		if (ReliquaryTooltips.angelLocked()) {
@@ -76,7 +73,7 @@ public class InverseFeatherHoverItem extends Item implements ApocryphaKeptCurioI
 		}
 	}
 
-	/** 功能描述行（数值全部取配置） */
+	/** 客户端功能描述行（空跳次数取当前连接同步值） */
 	public static List<Component> shiftLines() {
 		List<Component> lines = new ArrayList<>();
 		lines.add(ApocryphaText.line("item.summy-reliquary-apocrypha.inverse_feather_hover.shift.1"));
@@ -87,7 +84,8 @@ public class InverseFeatherHoverItem extends Item implements ApocryphaKeptCurioI
 		lines.add(ApocryphaText.line("item.summy-reliquary-apocrypha.inverse_feather_hover.shift.4"));
 		lines.add(ApocryphaText.line("item.summy-reliquary-apocrypha.inverse_feather_hover.shift.5",
 				ReliquaryTooltips.number(ApocryphaConfig.hoverGlideReductionPercent())));
-		lines.add(ApocryphaText.line("item.summy-reliquary-apocrypha.inverse_feather_hover.shift.6"));
+		lines.add(ApocryphaText.line("item.summy-reliquary-apocrypha.inverse_feather_hover.shift.6",
+				ApocryphaClientInput.airJumpLimit()));
 		return lines;
 	}
 

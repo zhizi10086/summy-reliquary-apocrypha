@@ -8,7 +8,6 @@ import com.summy.reliquary.item.CurioItemSupport;
 import com.summy.reliquary.item.ReliquaryTooltips;
 import com.summy.reliquary.text.ReliquaryFaction;
 import com.summy.reliquary.text.SinTexts;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
@@ -30,7 +29,7 @@ import java.util.List;
  * 可用指令 {@code /summyapocrypha fear players <on|off>} 打开）。
  */
 public class WitheredBrushItem extends Item implements ApocryphaKeptCurioItem {
-	/** 暗红（恶魔线经文用色） */
+	/** 暗红（恶魔低语用色） */
 	private static final int DARK_RED = 0xD86A6A;
 
 	public WitheredBrushItem(Properties properties) {
@@ -59,9 +58,6 @@ public class WitheredBrushItem extends Item implements ApocryphaKeptCurioItem {
 		ReliquaryTooltips.add(tooltip,
 				Component.translatable("item.summy-reliquary-apocrypha.withered_brush.desc.1")
 						.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(DARK_RED)).withItalic(true)));
-		ReliquaryTooltips.add(tooltip,
-				Component.translatable("item.summy-reliquary-apocrypha.withered_brush.desc.2")
-						.withStyle(ChatFormatting.GRAY));
 
 		// 没有恶魔标记：只显示名字 + 门槛提示行，不剧透功能
 		if (ReliquaryTooltips.demonLocked()) {
