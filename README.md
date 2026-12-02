@@ -386,7 +386,7 @@ src/main/java/com/summy/reliquary/apocrypha/   本模组源码（包名挂在 SR
   effect/NewTestamentEffect 命中判定、掷点、音效、落箭调度
   effect/ScatterVolley      待落批次：错峰放出 + 天花板夹紧
   effect/ArrowDamageBonuses 箭矢伤害加成（圣餐 +30% 与滞空 +15% 同轴相加，排在 SR 乘区之前）
-  effect/SacramentArrows    圣餐之矢：放箭登记 → 给箭打标记 → 放大伤害
+  effect/SacramentArrows    圣餐之矢：每次射击第一支成功生成的合格箭扣费并打标记
   effect/FeatherCharge      光羽计数、脱战衰减与「光翼显隐标志」同步
   effect/HoverFlight        逆羽·滞空的缓降、额外跳跃与下落判定
   effect/PairedWings        比翼·连携：圣光矢发射、与落箭的协同补发队列

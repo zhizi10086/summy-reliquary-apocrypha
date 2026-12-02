@@ -121,7 +121,7 @@ public final class FeatherCharge {
 
 	// 脱战衰减：计时归零时熄一对；若还有剩余，按配置间隔续上
 	private static void tickDecay(ServerPlayer player) {
-		if (!hasNewTestament(player)) {
+		if (!activeNewTestament(player)) {
 			return;
 		}
 		if (charge(player) <= 0) {

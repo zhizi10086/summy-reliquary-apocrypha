@@ -1,5 +1,7 @@
 package com.summy.reliquary.apocrypha.client;
 
+import net.minecraft.util.Mth;
+
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -12,16 +14,31 @@ import net.minecraft.world.level.Level;
  * （只在阶段切换与节流间隔上补发一次）。
  */
 public final class ApoptosisBarState {
-	/** 一条条状态：损伤值（0~barMax）、损伤状态剩余 tick、抵抗剩余 tick */
+	/** 累积比例和阶段计时均由服务端提供。 */
 	public static final class Entry {
-		public double value;
+		private final float accumulatedProgress;
+		private final int injuredTotalTicks;
+		private final int resistTotalTicks;
 		public int injuredTicks;
 		public int resistTicks;
 
-		private Entry(double value, int injuredTicks, int resistTicks) {
-			this.value = value;
+		private Entry(float accumulatedProgress, int injuredTicks, int resistTicks,
+				int injuredTotalTicks, int resistTotalTicks) {
+			this.accumulatedProgress = accumulatedProgress;
 			this.injuredTicks = injuredTicks;
 			this.resistTicks = resistTicks;
+			this.injuredTotalTicks = injuredTotalTicks;
+			this.resistTotalTicks = resistTotalTicks;
+		}
+
+		public float progress() {
+			if (injuredTicks > 0) {
+				return Mth.clamp(injuredTicks / (float) injuredTotalTicks, 0.0F, 1.0F);
+			}
+			if (resistTicks > 0) {
+				return Mth.clamp(resistTicks / (float) resistTotalTicks, 0.0F, 1.0F);
+			}
+			return accumulatedProgress;
 		}
 	}
 
@@ -31,8 +48,15 @@ public final class ApoptosisBarState {
 	}
 
 	/** 收到服务端同步：整条覆盖 */
-	public static void accept(int entityId, float value, int injuredTicks, int resistTicks) {
-		ENTRIES.put(entityId, new Entry(value, Math.max(0, injuredTicks), Math.max(0, resistTicks)));
+	public static void accept(int entityId, float accumulatedProgress, int injuredTicks, int resistTicks,
+			int injuredTotalTicks, int resistTotalTicks) {
+		if (accumulatedProgress <= 0.0F && injuredTicks <= 0 && resistTicks <= 0) {
+			remove(entityId);
+			return;
+		}
+		ENTRIES.put(entityId, new Entry(Mth.clamp(accumulatedProgress, 0.0F, 1.0F),
+				Math.max(0, injuredTicks), Math.max(0, resistTicks),
+				Math.max(1, injuredTotalTicks), Math.max(1, resistTotalTicks)));
 	}
 
 	/** 当前缓存（没有就返回 null） */
@@ -41,11 +65,10 @@ public final class ApoptosisBarState {
 	}
 
 	/** 客户端每 tick：本地衰减（损伤状态期间条按同一速率回退），全部归零后移除 */
-	public static void tick(Level level, double barMax, int injuredTotalTicks) {
+	public static void tick(Level level) {
 		if (ENTRIES.isEmpty()) {
 			return;
 		}
-		double drain = injuredTotalTicks > 0 ? barMax / injuredTotalTicks : 0.0D;
 		Iterator<Map.Entry<Integer, Entry>> iterator = ENTRIES.entrySet().iterator();
 		while (iterator.hasNext()) {
 			Map.Entry<Integer, Entry> mapEntry = iterator.next();
@@ -57,11 +80,10 @@ public final class ApoptosisBarState {
 			Entry entry = mapEntry.getValue();
 			if (entry.injuredTicks > 0) {
 				entry.injuredTicks--;
-				entry.value = Math.max(0.0D, entry.value - drain);
 			} else if (entry.resistTicks > 0) {
 				entry.resistTicks--;
 			}
-			if (entry.injuredTicks <= 0 && entry.resistTicks <= 0 && entry.value <= 0.0D) {
+			if (entry.injuredTicks <= 0 && entry.resistTicks <= 0 && entry.accumulatedProgress <= 0.0F) {
 				iterator.remove();
 			}
 		}

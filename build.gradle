@@ -2,6 +2,17 @@
 // 说明：本工程是 Summy Reliquary（SR）的扩展模组，SR 是**硬前置**：
 //      · 编译期直接引用 libs/ 里的 SR 生产 jar（SR 不发布在任何 Maven 上）；
 //      · 开发运行期由 Gradle 把 SR 反转成 dev 映射后投放到 run/mods（照 SE-forge 已验证的写法）。
+buildscript {
+    repositories {
+        maven { url = 'https://maven.creeperhost.net/' }
+        mavenCentral()
+        maven { url = 'https://maven.minecraftforge.net/' }
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7.38'
+    }
+}
+
 plugins {
     id 'eclipse'
     id 'idea'
@@ -9,6 +20,8 @@ plugins {
     // Forge 1.20.1 官方工具链（与 SR 一致）
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
+
+apply plugin: 'org.spongepowered.mixin'
 
 version = project.mod_version
 group = project.maven_group
@@ -83,8 +96,24 @@ minecraft {
     }
 }
 
+mixin {
+    add sourceSets.main, 'summy-reliquary-apocrypha.refmap.json'
+    config 'summy_reliquary_apocrypha.mixins.json'
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor 'org.ow2.asm:asm:9.5'
+    annotationProcessor 'org.ow2.asm:asm-tree:9.5'
+    annotationProcessor 'org.ow2.asm:asm-commons:9.5'
+    annotationProcessor 'org.ow2.asm:asm-util:9.5'
+    annotationProcessor 'org.ow2.asm:asm-analysis:9.5'
+    annotationProcessor 'com.google.code.gson:gson:2.10.1'
+    annotationProcessor 'com.google.guava:guava:31.1-jre'
+    // 必需前置 SR 已在运行期提供 MixinExtras。
+    compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.5'))
 
     // Curios：SR 与本模组共同的前置（饰品栏位与栏位面板）
     implementation fg.deobf("top.theillusivec4.curios:curios-forge:${project.curios_version}")

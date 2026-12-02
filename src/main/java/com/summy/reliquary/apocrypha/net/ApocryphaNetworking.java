@@ -18,7 +18,7 @@ import java.util.Optional;
 /**
  * 本模组的网络通道（与 SR 的 {@code summy-reliquary:main} 分开，互不干扰）。
  *
- * <p>协议版本 {@code "3"}：
+ * <p>协议版本 {@code "4"}：
  * <ul>
  *     <li>序号 0：C2S 空包「空中按下跳跃键」（{@link AirJumpMessage}）—— 用于「逆羽·滞空」的额外跳跃。
  *     之所以需要它：原版的"跳跃键"输入状态是 {@code LivingEntity#jumping} 这个 protected 字段，
@@ -30,7 +30,7 @@ import java.util.Optional;
  * 后续新增包时按顺序追加注册序号并同步升协议版本。
  */
 public final class ApocryphaNetworking {
-	private static final String PROTOCOL = "3";
+	private static final String PROTOCOL = "4";
 
 	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
 			Apocrypha.id("main"),

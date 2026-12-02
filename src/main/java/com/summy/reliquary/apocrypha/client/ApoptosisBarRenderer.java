@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.summy.reliquary.apocrypha.Apocrypha;
-import com.summy.reliquary.apocrypha.config.ApocryphaConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -67,12 +66,7 @@ public final class ApoptosisBarRenderer {
 		if (event.phase != TickEvent.Phase.END) {
 			return;
 		}
-		if (!ApocryphaConfig.enable()) {
-			ApoptosisBarState.clear();
-			return;
-		}
-		ApoptosisBarState.tick(Minecraft.getInstance().level, ApocryphaConfig.apoptosisBarMax(),
-				ApocryphaConfig.apoptosisInjuredSeconds() * 20);
+		ApoptosisBarState.tick(Minecraft.getInstance().level);
 	}
 
 	/** 退出世界时清空缓存，避免残留到下一个存档 */
@@ -93,25 +87,20 @@ public final class ApoptosisBarRenderer {
 		if (entry == null) {
 			return;
 		}
-		double barMax = Math.max(1.0D, ApocryphaConfig.apoptosisBarMax());
 		boolean injured = entry.injuredTicks > 0;
 		boolean resisting = !injured && entry.resistTicks > 0;
-		float progress;
+		float progress = entry.progress();
 		int color;
 		int alpha = 255;
 		if (injured) {
-			progress = (float) Mth.clamp(entry.value / barMax, 0.0D, 1.0D);
 			color = COL_INJURED;
 			// 轻微脉动：只在 1−幅度 ~ 1 之间波动
 			float phase = Mth.sin((living.tickCount + event.getPartialTick())
 					* (float) (Math.PI * 2.0D / PULSE_TICKS));
 			alpha = (int) (255.0F * (1.0F - PULSE_AMPLITUDE * 0.5F * (1.0F - phase)));
 		} else if (resisting) {
-			int total = Math.max(1, ApocryphaConfig.apoptosisResistanceSeconds() * 20);
-			progress = Mth.clamp(entry.resistTicks / (float) total, 0.0F, 1.0F);
 			color = COL_RESIST;
 		} else {
-			progress = (float) Mth.clamp(entry.value / barMax, 0.0D, 1.0D);
 			color = COL_ACCUM;
 		}
 		if (progress <= 0.0F && !injured && !resisting) {

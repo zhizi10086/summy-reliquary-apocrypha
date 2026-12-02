@@ -47,8 +47,9 @@ public final class NewTestamentEffect {
 	private static boolean lastArrowHitDragonPart;
 	/** 同一次物理射击可能由多重射击/幻影箭产生多支箭；同一目标每个 tick 只允许消费一次。 */
 	private static final Set<ShotKey> PROCESSED_SHOTS = new HashSet<>();
+	private static long shotClaimTick = Long.MIN_VALUE;
 
-	private record ShotKey(UUID playerId, int targetId, long tick) {
+	private record ShotKey(UUID playerId, int targetId) {
 	}
 
 	private NewTestamentEffect() {
@@ -99,7 +100,7 @@ public final class NewTestamentEffect {
 		if (!newTestament && !pairedWings) {
 			return;
 		}
-		if (!claimShot(shooter.getUUID(), target.getId(), level.getGameTime())) {
+		if (!claimShot(shooter.getUUID(), target.getId(), level.getServer().getTickCount())) {
 			return;
 		}
 
@@ -132,9 +133,9 @@ public final class NewTestamentEffect {
 			speedMultiplier = upgraded ? 1.0D + ApocryphaConfig.swiftSpeedBonusPercent() / 100.0D : 1.0D;
 			// 落箭的单支伤害**一律钉住**（不吃 SR / SE 正面增伤）：
 			// 同戴迅羽 → 触发之箭金额（已剔除 SE 死亡之眼）× 比例；未同戴 → 固定用 arrow_damage。
-			// 钉住值 <= 0 时才退化回"不钉住"（例如把 arrow_damage 配成 0）。
-			pinnedDamage = upgraded
-					? (float) (hitAmount * ApocryphaConfig.swiftDamageRatioPercent() / 100.0D)
+			int swiftRatio = ApocryphaConfig.swiftDamageRatioPercent();
+			pinnedDamage = upgraded && swiftRatio > 0
+					? (float) (hitAmount * swiftRatio / 100.0D)
 					: (float) ApocryphaConfig.arrowDamage();
 			// 圣餐之矢（翼羽·圣餐）：这一发被标记过 → 必定触发、落箭数量固定
 			sacrament = SacramentArrows.isSacrament(event.getSource());
@@ -214,7 +215,6 @@ public final class NewTestamentEffect {
 		} else {
 			// 严格停用：未结算队列立即作废，已有临时状态不跨关闭窗口继续生效。
 			ScatterVolley.clear();
-			SacramentArrows.clear();
 			PairedWings.clear();
 			HoverFlight.clear();
 		}
@@ -228,7 +228,6 @@ public final class NewTestamentEffect {
 	@SubscribeEvent
 	public static void onServerStopped(ServerStoppedEvent event) {
 		ScatterVolley.clear();
-		SacramentArrows.clear();
 		HoverFlight.clear();
 		PairedWings.clear();
 		PROCESSED_SHOTS.clear();
@@ -236,8 +235,11 @@ public final class NewTestamentEffect {
 
 	private static boolean claimShot(UUID playerId, int targetId, long tick) {
 		// 在新 tick 的首个判定到来时淘汰旧窗口，避免依赖 ServerTickEvent 监听器顺序。
-		PROCESSED_SHOTS.removeIf(key -> key.tick() != tick);
-		return PROCESSED_SHOTS.add(new ShotKey(playerId, targetId, tick));
+		if (shotClaimTick != tick) {
+			PROCESSED_SHOTS.clear();
+			shotClaimTick = tick;
+		}
+		return PROCESSED_SHOTS.add(new ShotKey(playerId, targetId));
 	}
 
 	private static float normalizeTriggerAmount(float amount, float deathEyeMultiplier) {
@@ -338,7 +340,6 @@ public final class NewTestamentEffect {
 		HoverFlight.forget(player);
 		ScatterVolley.clearShooter(player.getUUID());
 		PairedWings.clearShooter(player.getUUID());
-		SacramentArrows.forget(player.getUUID());
 		FallenPlumeWings.clear(player);
 		PROCESSED_SHOTS.removeIf(key -> key.playerId().equals(player.getUUID()));
 	}

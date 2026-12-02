@@ -498,6 +498,12 @@ public final class ApocryphaConfig {
 
 	// ===== 真实客户端自检：只在 -Pdevcheck 下临时修改内存值，不写回配置文件 =====
 
+	public static void setSwiftDamageRatioForTest(int value) {
+		if (Boolean.getBoolean("summy_apocrypha.devcheck")) {
+			SWIFT_DAMAGE_RATIO_PERCENT.set(value);
+		}
+	}
+
 	public static void setEnableForTest(boolean value) {
 		if (Boolean.getBoolean("summy_apocrypha.devcheck")) {
 			ENABLE.set(value);
