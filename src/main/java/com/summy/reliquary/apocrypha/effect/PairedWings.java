@@ -12,9 +12,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -24,7 +24,7 @@ import java.util.UUID;
  * 命中时不再叠加 SR 的乘区 —— 所以这里只负责"把箭按准心射出去"。
  *
  * <p>协同补发用两个小队列（圣光矢 / 落箭批次），延迟 {@value #COUPLED_DELAY_TICKS} tick（0.1 秒）执行：
- * 射手离线或换维度就丢弃该条；服务器停止时清空。目标在延迟期间死亡时，落箭沿用它登记时的中心点照常落下。
+ * 射手死亡、离线或换维度时取消剩余补发。目标消失时沿用登记点，逆羽批次只保留视觉。
  */
 public final class PairedWings {
 	/** 协同补发的延迟（tick）：2 tick = 0.1 秒 */
@@ -40,8 +40,8 @@ public final class PairedWings {
 	/** 待发队列上限（纯保险） */
 	private static final int MAX_PENDING = 256;
 
-	private static final List<HolyShot> HOLY_SHOTS = new ArrayList<>();
-	private static final List<VolleyShot> VOLLEY_SHOTS = new ArrayList<>();
+	private static final Set<HolyShot> HOLY_SHOTS = new LinkedHashSet<>();
+	private static final Set<VolleyShot> VOLLEY_SHOTS = new LinkedHashSet<>();
 
 	private PairedWings() {
 	}
@@ -149,41 +149,36 @@ public final class PairedWings {
 		if (HOLY_SHOTS.isEmpty() && VOLLEY_SHOTS.isEmpty()) {
 			return;
 		}
-		Iterator<HolyShot> holyIterator = HOLY_SHOTS.iterator();
-		while (holyIterator.hasNext()) {
-			HolyShot shot = holyIterator.next();
-			if (shot.level.getGameTime() < shot.fireTick) {
+		// 在快照上遍历；执行前领取条目，让死亡回调还能撤销本轮尚未执行的补发。
+		for (HolyShot shot : List.copyOf(HOLY_SHOTS)) {
+			if (shot.level.getGameTime() < shot.fireTick || !HOLY_SHOTS.remove(shot)) {
 				continue;
 			}
-			holyIterator.remove();
 			ServerPlayer shooter = server.getPlayerList().getPlayer(shot.shooter);
-			if (shooter == null || shooter.serverLevel() != shot.level) {
+			if (shooter == null || !shooter.isAlive() || shooter.serverLevel() != shot.level) {
 				continue;
 			}
 			fire(shot.level, shooter, shot.count, shot.damage);
 		}
-		Iterator<VolleyShot> volleyIterator = VOLLEY_SHOTS.iterator();
-		while (volleyIterator.hasNext()) {
-			VolleyShot shot = volleyIterator.next();
-			if (shot.level.getGameTime() < shot.fireTick) {
+		for (VolleyShot shot : List.copyOf(VOLLEY_SHOTS)) {
+			if (shot.level.getGameTime() < shot.fireTick || !VOLLEY_SHOTS.remove(shot)) {
 				continue;
 			}
-			volleyIterator.remove();
 			ServerPlayer shooter = server.getPlayerList().getPlayer(shot.shooter);
-			if (shooter == null || shooter.serverLevel() != shot.level) {
+			if (shooter == null || !shooter.isAlive() || shooter.serverLevel() != shot.level) {
 				continue;
 			}
 			LivingEntity target = shot.target != null
 					&& shot.level.getEntity(shot.target) instanceof LivingEntity living ? living : null;
 			// 听觉反馈与"当场触发"时保持一致（只发给触发者本人）
 			shooter.playNotifySound(SoundEvents.ARROW_HIT, SoundSource.PLAYERS, 1.0F, 1.0F);
-			if (shot.instantSettle && target != null) {
+			if (shot.instantSettle && target != null && target.isAlive()) {
 				// 逆羽·滞空的下落中口径：伤害在补发这一刻逐笔瞬时结算
 				NewTestamentEffect.settleInstantly(shot.level, shooter, target, shot.count, shot.speedMultiplier,
 						shot.pinnedDamage);
 			} else {
 				ScatterVolley.enqueueAt(shot.level, shooter, target, shot.center, shot.count, shot.speedMultiplier,
-						shot.pinnedDamage, false, 0);
+						shot.pinnedDamage, shot.instantSettle, 0);
 			}
 		}
 	}

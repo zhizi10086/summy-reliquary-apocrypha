@@ -132,6 +132,8 @@ neoForge {
 def reliquaryJar = file("libs/summy-reliquary-${project.summy_reliquary_version}.jar")
 
 dependencies {
+    // NeoForge 已在运行期提供 MixinExtras。
+    compileOnly "io.github.llamalad7:mixinextras-common:0.5.5"
     implementation "top.theillusivec4.curios:curios-neoforge:${project.curios_version}"
     compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${project.jei_version}"
     compileOnly files(reliquaryJar)

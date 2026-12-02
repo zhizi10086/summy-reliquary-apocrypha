@@ -10,6 +10,7 @@ import com.summy.reliquary.apocrypha.effect.FeatherCharge;
 import com.summy.reliquary.apocrypha.effect.HoverFlight;
 import com.summy.reliquary.apocrypha.effect.NewTestamentEffect;
 import com.summy.reliquary.apocrypha.effect.PairedWings;
+import com.summy.reliquary.apocrypha.effect.SacramentArrows;
 import com.summy.reliquary.apocrypha.effect.WitheredBrush;
 import com.summy.reliquary.apocrypha.entity.HolyArrow;
 import com.summy.reliquary.apocrypha.entity.NewTestamentArrow;
@@ -47,25 +48,31 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.SpectralArrow;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -115,6 +122,16 @@ public final class ApocryphaDevCheck {
 	private static Zombie barTarget;
 	private static Zombie finalSongWitness;
 	private static boolean finalSongDeath;
+	private static boolean rejectSacramentArrow;
+	private static boolean rejectRestoreDrop;
+	private static final String RESTORE_ALREADY_DELIVERED = "SRA DevCheck Delivered";
+	private static final String RESTORE_STILL_PENDING = "SRA DevCheck Pending";
+	private static final String RESTORE_NEXT_DEATH = "SRA DevCheck Next";
+	private static Zombie volleyWitness;
+	private static float volleyWitnessHealth;
+	private static Vec3 removedVolleyCenter;
+	private static boolean volleyCallbackRan;
+	private static Vec3 swiftVolleyCenter;
 	private static final List<String> RECOVERY_TEST_NAMES = List.of("SRA DevCheck A", "SRA DevCheck B");
 
 	private ApocryphaDevCheck() {
@@ -166,11 +183,21 @@ public final class ApocryphaDevCheck {
 				case 460 -> checkFear(player);
 				case 480 -> checkElementAndExecute(player);
 				case 500 -> checkStrictSwitch(player);
+				case 510 -> checkSacramentRelease(player);
+				case 511 -> prepareReentrantVolley(player);
+				case 516 -> checkReentrantVolley();
+				case 530 -> prepareMissingTargetVolley(player);
+				case 536 -> checkMissingTargetVolley(player);
 				case 520 -> checkBilingualTooltipTemplates();
 				case 540 -> checkDependencyRules(player);
 				case 550 -> checkNewTestamentSeScaling(player);
+				case 551 -> triggerZeroSwiftRatio(player);
+				case 558 -> checkZeroSwiftRatio(player);
 				case 560 -> checkFixedDamageBlacklist(player);
 				case 570 -> checkFixedDamageEntrypoints(player);
+				case 578 -> prepareRestoreRetry(player);
+				case 582 -> repeatDeathWhileRestorePending(player);
+				case 586 -> checkPreviousRestoreAfterSecondDeath(player);
 				case 600 -> prepareDeathScenario(player, false);
 				case 620 -> startFinalSongDeath(player, false);
 				case 660 -> respawnTestPlayer(player);
@@ -223,11 +250,16 @@ public final class ApocryphaDevCheck {
 		}
 		if (!clientCacheChecked) {
 			var settings = ApocryphaClientInput.receivedSettingsForTest();
-			check("客户端收到协议 3 的空跳配置", settings != null && "3".equals(ApocryphaNetworking.protocolVersion()),
+			check("客户端收到协议 4 的空跳配置", settings != null && "4".equals(ApocryphaNetworking.protocolVersion()),
 					"settings=" + settings);
-			ApoptosisBarState.accept(Integer.MAX_VALUE - 7, 50.0F, 0, 0);
-			ApoptosisBarState.tick(client.level, ApocryphaConfig.apoptosisBarMax(),
-					ApocryphaConfig.apoptosisInjuredSeconds() * 20);
+			int fakeId = Integer.MAX_VALUE - 7;
+			ApoptosisBarState.accept(fakeId, 0.0F, 0, 60, 240, 120);
+			check("凋亡条按专服给的时长显示抵抗进度",
+					ApoptosisBarState.get(fakeId).progress() == 0.5F, "60/120");
+			ApoptosisBarState.accept(fakeId, 0.0F, 180, 0, 240, 120);
+			check("凋亡条按专服给的时长显示损伤进度",
+					ApoptosisBarState.get(fakeId).progress() == 0.75F, "180/240");
+			ApoptosisBarState.tick(client.level);
 			check("凋亡条会清理不存在实体的缓存",
 					ApoptosisBarState.get(Integer.MAX_VALUE - 7) == null, "fake entity id");
 			clientCacheChecked = true;
@@ -1159,13 +1191,15 @@ public final class ApocryphaDevCheck {
 		UUID playerId = player.getUUID();
 		int targetA = Integer.MAX_VALUE - 100;
 		int targetB = Integer.MAX_VALUE - 101;
-		long tick = player.serverLevel().getGameTime();
+		long tick = player.serverLevel().getServer().getTickCount();
 		check("同 tick 同目标首个箭允许判定",
 				NewTestamentEffect.claimShotForTest(playerId, targetA, tick), "first");
 		check("同 tick 同目标后续箭被合并",
 				!NewTestamentEffect.claimShotForTest(playerId, targetA, tick), "duplicate");
 		check("同 tick 不同目标仍各自判定",
 				NewTestamentEffect.claimShotForTest(playerId, targetB, tick), "other target");
+		check("同 tick 不同射手对同目标独立判定",
+				NewTestamentEffect.claimShotForTest(UUID.randomUUID(), targetA, tick), "other shooter");
 		check("同一目标下一 tick 重新允许判定",
 				NewTestamentEffect.claimShotForTest(playerId, targetA, tick + 1), "next tick");
 		NewTestamentEffect.clearShotClaimsForTest();
@@ -1324,7 +1358,14 @@ public final class ApocryphaDevCheck {
 
 	private static void checkStrictSwitch(ServerPlayer player) {
 		ServerLevel level = player.serverLevel();
+		setAngel(player);
+		equip(player, ApocryphaSlots.NEW_TESTAMENT_HALO, Apocrypha.NEW_TESTAMENT.get());
+		FeatherCharge.setStateForTest(player, 8, 1);
 		ApocryphaConfig.setEnableForTest(false);
+		FeatherCharge.tickDecayForTest(player);
+		check("总开关关闭时保留光羽和倒计时", FeatherCharge.charge(player) == 8
+				&& FeatherCharge.decayTimerForTest(player) == 1, "charge=" + FeatherCharge.charge(player)
+				+ ", timer=" + FeatherCharge.decayTimerForTest(player));
 		FallenPlumeWings.clear(player);
 		FallenPlumeWings.flash(player);
 		check("总开关关闭时不能展开恶魔翅膀", !FallenPlumeWings.isActiveForTest(player),
@@ -1346,6 +1387,226 @@ public final class ApocryphaDevCheck {
 				"max=1");
 		ApocryphaConfig.setEnableForTest(true);
 		check("总开关已恢复", ApocryphaConfig.enable(), "enable=" + ApocryphaConfig.enable());
+		FeatherCharge.tickDecayForTest(player);
+		check("重开总开关后继续光羽衰减", FeatherCharge.charge(player) == 6,
+				"charge=" + FeatherCharge.charge(player));
+	}
+
+	private static void checkSacramentRelease(ServerPlayer player) {
+		ServerLevel level = player.serverLevel();
+		setAngel(player);
+		equip(player, ApocryphaSlots.NEW_TESTAMENT_HALO, Apocrypha.NEW_TESTAMENT.get());
+		equip(player, ApocryphaSlots.NEW_TESTAMENT_GRACE, Apocrypha.WING_FEATHER_SACRAMENT.get());
+		FeatherCharge.setStateForTest(player, 8, 600);
+		ItemStack oldHand = player.getMainHandItem();
+		ItemStack oldOffhand = player.getOffhandItem();
+		ItemStack bow = new ItemStack(Items.BOW);
+		player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ARROW, 4));
+		try {
+			int duration = bow.getUseDuration(player);
+			player.startUsingItem(InteractionHand.MAIN_HAND);
+			((BowItem) bow.getItem()).releaseUsing(bow, level, player, duration - 1);
+			check("圣餐轻点弓不扣光羽", FeatherCharge.charge(player) == 8,
+					"charge=" + FeatherCharge.charge(player));
+
+			FeatherCharge.setStateForTest(player, 8, 600);
+			rejectSacramentArrow = true;
+			try {
+				((BowItem) bow.getItem()).releaseUsing(bow, level, player, duration - 20);
+				check("箭矢生成被取消时不扣光羽", FeatherCharge.charge(player) == 8,
+						"charge=" + FeatherCharge.charge(player));
+			} finally {
+				rejectSacramentArrow = false;
+			}
+			((BowItem) bow.getItem()).releaseUsing(bow, level, player, duration - 20);
+			List<Arrow> arrows = level.getEntitiesOfClass(Arrow.class, player.getBoundingBox().inflate(4),
+					arrow -> arrow.getOwner() == player);
+			long marked = arrows.stream().filter(arrow -> SacramentArrows.isSacrament(
+					level.damageSources().arrow(arrow, player))).count();
+			check("实际出箭后扣一对光羽并标记圣餐", FeatherCharge.charge(player) == 6 && marked == 1,
+					"charge=" + FeatherCharge.charge(player) + ", marked=" + marked);
+			arrows.forEach(Arrow::discard);
+			checkSacramentCrossbow(player, false);
+			checkSacramentCrossbow(player, true);
+		} finally {
+			player.stopUsingItem();
+			player.setItemInHand(InteractionHand.MAIN_HAND, oldHand);
+			player.setItemInHand(InteractionHand.OFF_HAND, oldOffhand);
+		}
+	}
+
+	private static void checkSacramentCrossbow(ServerPlayer player, boolean multishot) {
+		ServerLevel level = player.serverLevel();
+		ItemStack weapon = new ItemStack(Items.CROSSBOW);
+		if (multishot) {
+			weapon.enchant(level.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+					.getHolderOrThrow(Enchantments.MULTISHOT), 1);
+		}
+		player.stopUsingItem();
+		player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(multishot ? Items.ARROW : Items.FIREWORK_ROCKET, 4));
+		player.startUsingItem(InteractionHand.MAIN_HAND);
+		CrossbowItem crossbow = (CrossbowItem) weapon.getItem();
+		crossbow.releaseUsing(weapon, level, player, weapon.getUseDuration(player) - 60);
+		player.stopUsingItem();
+		FeatherCharge.setStateForTest(player, 8, 600);
+		crossbow.use(level, player, InteractionHand.MAIN_HAND);
+		if (multishot) {
+			List<Arrow> arrows = level.getEntitiesOfClass(Arrow.class, player.getBoundingBox().inflate(4),
+					arrow -> arrow.getOwner() == player);
+			long marked = arrows.stream().filter(arrow -> SacramentArrows.isSacrament(
+					level.damageSources().arrow(arrow, player))).count();
+			check("多重射击三支箭只标记一支圣餐", arrows.size() == 3 && marked == 1 && FeatherCharge.charge(player) == 6,
+					"arrows=" + arrows.size() + ", marked=" + marked + ", charge=" + FeatherCharge.charge(player));
+			arrows.forEach(Arrow::discard);
+		} else {
+			List<FireworkRocketEntity> rockets = level.getEntitiesOfClass(FireworkRocketEntity.class,
+					player.getBoundingBox().inflate(4), rocket -> true);
+			check("烟花弩实际发射且不扣光羽", rockets.size() == 1 && FeatherCharge.charge(player) == 8,
+					"rockets=" + rockets.size() + ", charge=" + FeatherCharge.charge(player));
+			rockets.forEach(FireworkRocketEntity::discard);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onReviewFixtureEntityJoin(EntityJoinLevelEvent event) {
+		if (!ENABLED || event.getLevel().isClientSide()) {
+			return;
+		}
+		if (rejectSacramentArrow && event.getEntity() instanceof Arrow
+				|| rejectRestoreDrop && event.getEntity() instanceof ItemEntity item
+						&& RESTORE_STILL_PENDING.equals(item.getItem().getHoverName().getString())) {
+			event.setCanceled(true);
+		}
+	}
+
+	private static void prepareReentrantVolley(ServerPlayer player) {
+		ServerLevel level = player.serverLevel();
+		volleyCallbackRan = false;
+		Zombie callback = new Zombie(EntityType.ZOMBIE, level) {
+			@Override
+			public boolean hurt(DamageSource source, float amount) {
+				volleyCallbackRan = true;
+				PairedWings.clearShooter(player.getUUID());
+				discard();
+				return false;
+			}
+		};
+		callback.setPos(player.getX() + 8.0D, player.getY(), player.getZ());
+		callback.setNoAi(true);
+		level.addFreshEntity(callback);
+		volleyWitness = spawnCheckZombie(player, 20.0D);
+		volleyWitnessHealth = volleyWitness.getHealth();
+		PairedWings.enqueueVolley(level, player, callback, callback.position(), 1, 1.0D, 5.0F, true);
+		PairedWings.enqueueVolley(level, player, volleyWitness, volleyWitness.position(), 1, 1.0D, 5.0F, true);
+	}
+
+	private static void checkReentrantVolley() {
+		check("比翼伤害回调撤销同一射手本 tick 的待发批次", volleyCallbackRan
+				&& volleyWitness.getHealth() == volleyWitnessHealth,
+				"callback=" + volleyCallbackRan + ", health=" + volleyWitness.getHealth());
+		volleyWitness.discard();
+		volleyWitness = null;
+	}
+
+	private static void prepareMissingTargetVolley(ServerPlayer player) {
+		Zombie target = spawnCheckZombie(player, 20.0D);
+		target.setPos(player.getX() + 14.0D, player.getY(), player.getZ() + 8.0D);
+		removedVolleyCenter = target.position();
+		PairedWings.enqueueVolley(player.serverLevel(), player, target, removedVolleyCenter, 1, 1.0D, 5.0F, true);
+		target.discard();
+	}
+
+	private static void checkMissingTargetVolley(ServerPlayer player) {
+		List<NewTestamentArrow> arrows = player.serverLevel().getEntitiesOfClass(NewTestamentArrow.class,
+				new AABB(removedVolleyCenter, removedVolleyCenter).inflate(4.0D, 24.0D, 4.0D),
+				arrow -> arrow.getOwner() == player);
+		check("逆羽目标移除后仍只补发视觉箭", arrows.size() == 1 && arrows.get(0).isVisualOnly(),
+				"arrows=" + arrows.size());
+		arrows.forEach(NewTestamentArrow::discard);
+	}
+
+	private static void triggerZeroSwiftRatio(ServerPlayer player) {
+		setAngel(player);
+		clearCurios(player);
+		equip(player, ApocryphaSlots.NEW_TESTAMENT_HALO, Apocrypha.NEW_TESTAMENT.get());
+		equip(player, ApocryphaSlots.NEW_TESTAMENT_TALENT, Apocrypha.SWIFT_FEATHER_COVENANT.get());
+		equip(player, ApocryphaSlots.NEW_TESTAMENT_GRACE, Apocrypha.WING_FEATHER_SACRAMENT.get());
+		FeatherCharge.setStateForTest(player, 8, 600);
+		Zombie target = spawnCheckZombie(player, 100.0D);
+		target.setPos(player.getX() + 6.0D, player.getY(), player.getZ() - 12.0D);
+		swiftVolleyCenter = target.position();
+		ServerLevel level = player.serverLevel();
+		Arrow arrow = new Arrow(level, player, new ItemStack(Items.ARROW), null);
+		int originalRatio = ApocryphaConfig.swiftDamageRatioPercent();
+		try {
+			ApocryphaConfig.setSwiftDamageRatioForTest(0);
+			check("迅羽零比例测试通过圣餐触发落箭",
+					SacramentArrows.markFiredArrow(arrow) && target.hurt(level.damageSources().arrow(arrow, player), 5.0F),
+					"ratio=" + ApocryphaConfig.swiftDamageRatioPercent());
+		} finally {
+			ApocryphaConfig.setSwiftDamageRatioForTest(originalRatio);
+			target.discard();
+		}
+	}
+
+	private static void checkZeroSwiftRatio(ServerPlayer player) {
+		List<NewTestamentArrow> arrows = player.serverLevel().getEntitiesOfClass(NewTestamentArrow.class,
+				new AABB(swiftVolleyCenter, swiftVolleyCenter).inflate(4.0D, 24.0D, 4.0D),
+				arrow -> arrow.getOwner() == player && !arrow.isVisualOnly());
+		float fixedDamage = (float) ApocryphaConfig.arrowDamage();
+		check("迅羽零比例产出的落箭仍钉住新约基础伤害",
+				!arrows.isEmpty() && arrows.stream().allMatch(arrow -> arrow.pinnedDamage() == fixedDamage),
+				"pinned=" + arrows.stream().map(NewTestamentArrow::pinnedDamage).toList());
+		arrows.forEach(NewTestamentArrow::discard);
+		com.summy.reliquary.apocrypha.effect.ScatterVolley.clearShooter(player.getUUID());
+	}
+
+	private static void prepareRestoreRetry(ServerPlayer player) {
+		run(player, "gamemode survival @s");
+		clearCurios(player);
+		for (int slot = 0; slot < 36; slot++) {
+			player.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
+		}
+		player.getInventory().setItem(0, namedRestoreStack(RESTORE_ALREADY_DELIVERED));
+		player.getInventory().setItem(1, namedRestoreStack(RESTORE_STILL_PENDING));
+		rejectRestoreDrop = true;
+		ApocryphaAcquisition.onLivingDeath(new LivingDeathEvent(player, player.damageSources().generic()));
+		player.getInventory().setItem(0, ItemStack.EMPTY);
+		player.getInventory().setItem(1, new ItemStack(Items.STONE, 64));
+	}
+
+	private static void repeatDeathWhileRestorePending(ServerPlayer player) {
+		ItemStack delivered = player.getInventory().getItem(0);
+		check("掉落被取消时仍保留已归还的部分", RESTORE_ALREADY_DELIVERED.equals(delivered.getHoverName().getString()),
+				"first=" + delivered.getHoverName().getString());
+		// 已领走的饰品不应再次发放；第二次死亡保留新件和上一次未归还的旧件。
+		player.getInventory().setItem(0, namedRestoreStack(RESTORE_NEXT_DEATH));
+		ApocryphaAcquisition.onLivingDeath(new LivingDeathEvent(player, player.damageSources().generic()));
+		player.getInventory().setItem(0, ItemStack.EMPTY);
+		player.getInventory().setItem(1, ItemStack.EMPTY);
+		rejectRestoreDrop = false;
+	}
+
+	private static void checkPreviousRestoreAfterSecondDeath(ServerPlayer player) {
+		List<String> names = new ArrayList<>();
+		for (int slot = 0; slot < 36; slot++) {
+			ItemStack stack = player.getInventory().getItem(slot);
+			if (stack.is(Apocrypha.NEW_TESTAMENT.get())) {
+				names.add(stack.getHoverName().getString());
+			}
+		}
+		check("跨 tick 死亡合并未归还记录且不复制已领走的饰品",
+				names.size() == 2 && names.containsAll(List.of(RESTORE_STILL_PENDING, RESTORE_NEXT_DEATH)),
+				"names=" + names);
+		player.getInventory().clearContent();
+	}
+
+	private static ItemStack namedRestoreStack(String name) {
+		ItemStack stack = new ItemStack(Apocrypha.NEW_TESTAMENT.get());
+		stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+		return stack;
 	}
 
 	private static void checkBilingualTooltipTemplates() {

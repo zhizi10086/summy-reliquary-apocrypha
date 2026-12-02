@@ -709,7 +709,7 @@ public final class Apoptosis {
 	public static void onStopTracking(PlayerEvent.StopTracking event) {
 		if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof LivingEntity target) {
 			ApocryphaNetworking.sendToPlayer(viewer,
-					new ApoptosisBarMessage(target.getId(), 0.0F, 0, 0));
+					new ApoptosisBarMessage(target.getId(), 0.0F, 0, 0, 0, 0));
 		}
 	}
 
@@ -1090,17 +1090,27 @@ public final class Apoptosis {
 	}
 
 	private static void sync(LivingEntity target) {
-		boolean enabled = ApocryphaConfig.enable();
-		ApocryphaNetworking.sendToTracking(target,
-				new ApoptosisBarMessage(target.getId(), enabled ? (float) value(target) : 0.0F,
-						enabled ? injuredTicks(target) : 0, enabled ? resistTicks(target) : 0));
+		ApocryphaNetworking.sendToTracking(target, barSnapshot(target));
 	}
 
 	private static void sendSnapshot(ServerPlayer viewer, LivingEntity target) {
-		boolean enabled = ApocryphaConfig.enable();
-		ApocryphaNetworking.sendToPlayer(viewer,
-				new ApoptosisBarMessage(target.getId(), enabled ? (float) value(target) : 0.0F,
-						enabled ? injuredTicks(target) : 0, enabled ? resistTicks(target) : 0));
+		ApocryphaNetworking.sendToPlayer(viewer, barSnapshot(target));
+	}
+
+	private static ApoptosisBarMessage barSnapshot(LivingEntity target) {
+		if (!ApocryphaConfig.enable()) {
+			return new ApoptosisBarMessage(target.getId(), 0.0F, 0, 0, 0, 0);
+		}
+		int injured = injuredTicks(target);
+		int resist = resistTicks(target);
+		double barMax = Math.max(1.0D, ApocryphaConfig.apoptosisBarMax());
+		float accumulatedProgress = injured > 0 || resist > 0 ? 0.0F : clamp01(value(target) / barMax);
+		return new ApoptosisBarMessage(target.getId(), accumulatedProgress, injured, resist,
+				injuredTotalTicks(), resistanceTotalTicks());
+	}
+
+	private static int resistanceTotalTicks() {
+		return Math.max(1, ApocryphaConfig.apoptosisResistanceSeconds() * 20);
 	}
 
 	// ==================== 玩家侧 Boss 条 ====================
@@ -1134,7 +1144,7 @@ public final class Apoptosis {
 			bar.setName(Component.translatable("message.summy-reliquary-apocrypha.apoptosis.injured",
 					String.format("%.1f", injured / 20.0D)));
 		} else if (resist > 0) {
-			int total = Math.max(1, ApocryphaConfig.apoptosisResistanceSeconds() * 20);
+			int total = resistanceTotalTicks();
 			bar.setColor(BossEvent.BossBarColor.WHITE);
 			bar.setProgress(clamp01(resist / (double) total));
 			bar.setName(Component.translatable("message.summy-reliquary-apocrypha.apoptosis.resist",

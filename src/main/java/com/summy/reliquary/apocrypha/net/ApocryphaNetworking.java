@@ -17,7 +17,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  * SRA 1.21.1 强类型 Payload 网络通道。
  */
 public final class ApocryphaNetworking {
-	public static final String PROTOCOL = "3";
+	public static final String PROTOCOL = "4";
 
 	private ApocryphaNetworking() {
 	}

@@ -60,6 +60,7 @@ public final class ApocryphaAcquisition {
 	private static final String DEMON_PITY = "demon_pity";
 	private static final String PENDING_RESTORE = "pending_restore";
 	private static final String SAVED_STACKS = "stacks";
+	private static final String RESTORE_RETRY = "restore_retry";
 
 	private static final List<Entry> ANGEL_ITEMS = List.of(
 			new Entry("new_testament", Apocrypha.NEW_TESTAMENT),
@@ -82,8 +83,6 @@ public final class ApocryphaAcquisition {
 
 	/** 已写入待恢复 NBT、但当前连接仍需在下一 tick 核对数量的玩家 */
 	private static final Set<UUID> PENDING_RESTORES = new HashSet<>();
-	/** 死亡快照所属服务端 tick：同一 tick 的重复死亡事件只合并，不互相覆盖。 */
-	private static final Map<UUID, Long> DEATH_SNAPSHOT_TICKS = new HashMap<>();
 	/** 玩家本 tick 实际交互过的未开箱容器；防止 `/loot` 和模组直接调用伪造开箱 */
 	private static final Map<UUID, ContainerWindow> CONTAINER_WINDOWS = new HashMap<>();
 	/** 同一物理开箱只推进一次；普通 pass 与慈善 BONUS 共用此表。 */
@@ -381,22 +380,18 @@ public final class ApocryphaAcquisition {
 			return;
 		}
 		PENDING_RESTORES.remove(player.getUUID());
-		long tick = player.getServer().getTickCount();
 		CompoundTag state = state(player);
-		boolean sameTick = DEATH_SNAPSHOT_TICKS.getOrDefault(player.getUUID(), Long.MIN_VALUE) == tick
-				&& state.contains(PENDING_RESTORE, CompoundTag.TAG_COMPOUND);
 		List<ItemStack> snapshot = managedStacks(player);
-		if (sameTick) {
-			List<ItemStack> previous = readPending(player, state.getCompound(PENDING_RESTORE), snapshot);
-			snapshot.addAll(missingStacks(previous, snapshot));
+		// 已开始恢复的记录只剩未归还件；尚未核对的记录则要与当前持有物逐件抵扣。
+		if (state.contains(PENDING_RESTORE, CompoundTag.TAG_COMPOUND)) {
+			CompoundTag pending = state.getCompound(PENDING_RESTORE);
+			List<ItemStack> previous = readPending(player, pending, snapshot);
+			snapshot.addAll(pending.getBoolean(RESTORE_RETRY) ? previous : missingStacks(previous, snapshot));
 		}
 		state.remove(PENDING_RESTORE);
 		if (!snapshot.isEmpty()) {
-			writePending(player, state, snapshot);
-			DEATH_SNAPSHOT_TICKS.put(player.getUUID(), tick);
+			writePending(player, state, snapshot, false);
 			PENDING_RESTORES.add(player.getUUID());
-		} else {
-			DEATH_SNAPSHOT_TICKS.remove(player.getUUID());
 		}
 	}
 
@@ -447,7 +442,6 @@ public final class ApocryphaAcquisition {
 	@SubscribeEvent
 	public static void onServerStopped(ServerStoppedEvent event) {
 		PENDING_RESTORES.clear();
-		DEATH_SNAPSHOT_TICKS.clear();
 		CONTAINER_WINDOWS.clear();
 		SETTLED_OPENINGS.clear();
 	}
@@ -457,7 +451,7 @@ public final class ApocryphaAcquisition {
 		if (event.getEntity() instanceof ServerPlayer player) {
 			CONTAINER_WINDOWS.remove(player.getUUID());
 			SETTLED_OPENINGS.remove(player.getUUID());
-			DEATH_SNAPSHOT_TICKS.remove(player.getUUID());
+			PENDING_RESTORES.remove(player.getUUID());
 		}
 	}
 
@@ -468,29 +462,27 @@ public final class ApocryphaAcquisition {
 			return;
 		}
 		List<ItemStack> current = managedStacks(player);
-		List<ItemStack> expected = readPending(player, state.getCompound(PENDING_RESTORE), current);
-		boolean complete = true;
-		for (ItemStack missing : missingStacks(expected, current)) {
+		CompoundTag pending = state.getCompound(PENDING_RESTORE);
+		List<ItemStack> expected = readPending(player, pending, current);
+		List<ItemStack> remaining = pending.getBoolean(RESTORE_RETRY) ? expected : missingStacks(expected, current);
+		// 背包里已保留的饰品只在第一次核对时抵扣。之后仅重试上次未实际归还的堆栈。
+		for (ItemStack missing : remaining) {
 			player.getInventory().add(missing);
-			if (missing.isEmpty()) {
-				continue;
+			if (!missing.isEmpty()) {
+				ItemEntity drop = player.drop(missing.copy(), false);
+				if (drop == null || player.serverLevel().getEntity(drop.getUUID()) != drop) {
+					continue;
+				}
+				ApocryphaItemProtection.protect(drop);
+				missing.setCount(0);
 			}
-			ItemEntity drop = player.drop(missing.copy(), false);
-			if (drop == null || player.serverLevel().getEntity(drop.getUUID()) != drop) {
-				// 其它模组可能取消掉落；保留尚未归还的堆栈，下次从现有物品重新核对。
-				complete = false;
-				continue;
-			}
-			ApocryphaItemProtection.protect(drop);
-			// 已在世界里的副本不在背包中，立即从待恢复快照扣掉，后续重试不会重复掉落。
-			expected = missingStacks(expected, List.of(missing));
-			writePending(player, state, expected);
 		}
-		if (!complete) {
+		remaining.removeIf(ItemStack::isEmpty);
+		if (!remaining.isEmpty()) {
+			writePending(player, state, remaining, true);
 			return;
 		}
 		state.remove(PENDING_RESTORE);
-		DEATH_SNAPSHOT_TICKS.remove(player.getUUID());
 		PENDING_RESTORES.remove(player.getUUID());
 	}
 
@@ -571,13 +563,16 @@ public final class ApocryphaAcquisition {
 		return expected;
 	}
 
-	private static void writePending(ServerPlayer player, CompoundTag state, List<ItemStack> expected) {
+	private static void writePending(ServerPlayer player, CompoundTag state, List<ItemStack> expected, boolean retry) {
 		ListTag stacks = new ListTag();
 		for (ItemStack stack : expected) {
 			stacks.add(stack.save(player.registryAccess()));
 		}
 		CompoundTag pending = new CompoundTag();
 		pending.put(SAVED_STACKS, stacks);
+		if (retry) {
+			pending.putBoolean(RESTORE_RETRY, true);
+		}
 		state.put(PENDING_RESTORE, pending);
 	}
 

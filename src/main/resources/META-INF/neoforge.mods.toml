@@ -45,3 +45,6 @@ type = "required"
 versionRange = "[2.0.0-neoforge,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[mixins]]
+config = "summy_reliquary_apocrypha.mixins.json"

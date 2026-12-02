@@ -9,7 +9,6 @@ import com.summy.reliquary.apocrypha.effect.FallenPlumeWings;
 import com.summy.reliquary.apocrypha.effect.WitheredBrush;
 import com.summy.reliquary.apocrypha.command.ApocryphaCommand;
 import com.summy.reliquary.apocrypha.effect.NewTestamentEffect;
-import com.summy.reliquary.apocrypha.effect.SacramentArrows;
 import com.summy.reliquary.apocrypha.entity.NewTestamentArrow;
 import com.summy.reliquary.apocrypha.entity.HolyArrow;
 import com.summy.reliquary.apocrypha.integration.ReliquaryRef;
@@ -191,7 +190,6 @@ public class Apocrypha {
 		// 与 SR 的做法一致，避免注解扫描在这个环境里的不确定性。
 		NeoForge.EVENT_BUS.register(NewTestamentEffect.class);
 		// 圣餐之矢：放箭登记 + 给新生成的箭打标记 + HIGHEST 放大伤害
-		NeoForge.EVENT_BUS.register(SacramentArrows.class);
 		// 箭矢伤害加成（圣餐之矢 +N% 与 逆羽·滞空 +M% 同轴相加）
 		NeoForge.EVENT_BUS.register(ArrowDamageBonuses.class);
 		// 凋亡（恶魔线）：损伤条状态机、元素伤害钉住、减疗与玩家侧 Boss 条
