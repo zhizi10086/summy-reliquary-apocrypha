@@ -129,7 +129,7 @@ public final class ApocryphaDevCheck {
 	private static final String RESTORE_STILL_PENDING = "SRA DevCheck Pending";
 	private static final String RESTORE_NEXT_DEATH = "SRA DevCheck Next";
 	private static Zombie volleyWitness;
-	private static float volleyWitnessHealth;
+	private static int volleyWitnessHits;
 	private static Vec3 removedVolleyCenter;
 	private static boolean volleyCallbackRan;
 	private static Vec3 swiftVolleyCenter;
@@ -1495,9 +1495,13 @@ public final class ApocryphaDevCheck {
 	private static void prepareReentrantVolley(ServerPlayer player) {
 		ServerLevel level = player.serverLevel();
 		volleyCallbackRan = false;
+		volleyWitnessHits = 0;
 		Zombie callback = new Zombie(EntityType.ZOMBIE, level) {
 			@Override
 			public boolean hurt(DamageSource source, float amount) {
+				if (!isVolleyTestHit(source, player)) {
+					return super.hurt(source, amount);
+				}
 				volleyCallbackRan = true;
 				PairedWings.clearShooter(player.getUUID());
 				discard();
@@ -1507,16 +1511,32 @@ public final class ApocryphaDevCheck {
 		callback.setPos(player.getX() + 8.0D, player.getY(), player.getZ());
 		callback.setNoAi(true);
 		level.addFreshEntity(callback);
-		volleyWitness = spawnCheckZombie(player, 20.0D);
-		volleyWitnessHealth = volleyWitness.getHealth();
+		// 只统计该射手的落箭是否进入受伤入口，避免环境伤害干扰批次撤销的判断。
+		volleyWitness = new Zombie(EntityType.ZOMBIE, level) {
+			@Override
+			public boolean hurt(DamageSource source, float amount) {
+				if (isVolleyTestHit(source, player)) {
+					volleyWitnessHits++;
+				}
+				return super.hurt(source, amount);
+			}
+		};
+		volleyWitness.setPos(player.getX() + 3.0D, player.getY() + 4.0D, player.getZ());
+		volleyWitness.setNoGravity(true);
+		volleyWitness.setNoAi(true);
+		level.addFreshEntity(volleyWitness);
 		PairedWings.enqueueVolley(level, player, callback, callback.position(), 1, 1.0D, 5.0F, true);
 		PairedWings.enqueueVolley(level, player, volleyWitness, volleyWitness.position(), 1, 1.0D, 5.0F, true);
 	}
 
+	private static boolean isVolleyTestHit(DamageSource source, ServerPlayer shooter) {
+		return source.getEntity() == shooter && source.getDirectEntity() instanceof NewTestamentArrow;
+	}
+
 	private static void checkReentrantVolley() {
 		check("比翼伤害回调撤销同一射手本 tick 的待发批次", volleyCallbackRan
-				&& volleyWitness.getHealth() == volleyWitnessHealth,
-				"callback=" + volleyCallbackRan + ", health=" + volleyWitness.getHealth());
+				&& volleyWitness.isAlive() && volleyWitnessHits == 0,
+				"callback=" + volleyCallbackRan + ", hits=" + volleyWitnessHits + ", health=" + volleyWitness.getHealth());
 		volleyWitness.discard();
 		volleyWitness = null;
 	}
