@@ -14,18 +14,21 @@
 
   "item.summy-reliquary-apocrypha.new_testament": "New Testament",
   "item.summy-reliquary-apocrypha.new_testament.desc.1": "\"Behold, I make all things new.\"",
+  "item.summy-reliquary-apocrypha.new_testament.desc.2": "— Revelation 21:5",
   "item.summy-reliquary-apocrypha.new_testament.shift.1": "Arrow hits heal {value|%s} health",
   "item.summy-reliquary-apocrypha.new_testament.shift.2": "On hit, {value|%s%} chance at {value|%s} blocks above the target's head to spawn {arrow|falling arrows} at 0~{value|%s}°, in groups of {value|%s}~{value|%s}",
   "item.summy-reliquary-apocrypha.new_testament.shift.3": "{arrow|Falling arrows} deal {value|%s} true damage and ignore invulnerability frames",
 
   "item.summy-reliquary-apocrypha.swift_feather_covenant": "Swift Plume Covenant",
   "item.summy-reliquary-apocrypha.swift_feather_covenant.desc.1": "\"They shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.\"",
+  "item.summy-reliquary-apocrypha.swift_feather_covenant.desc.2": "— Isaiah 40:31",
   "item.summy-reliquary-apocrypha.swift_feather_covenant.shift.1": "{arrow|Falling arrow} chance rises to {value|%s%}",
   "item.summy-reliquary-apocrypha.swift_feather_covenant.shift.2": "{arrow|Falling arrow} initial speed +{value|%s%}",
   "item.summy-reliquary-apocrypha.swift_feather_covenant.shift.3": "{arrow|Falling arrows} deal {value|%s%} of the triggering arrow's damage, excluding SE Death Eye (at 0%, use New Testament's fixed damage)",
 
   "item.summy-reliquary-apocrypha.wing_feather_sacrament": "Wingfeather Sacrament",
   "item.summy-reliquary-apocrypha.wing_feather_sacrament.desc.1": "\"I am that bread of life.\"",
+  "item.summy-reliquary-apocrypha.wing_feather_sacrament.desc.2": "— John 6:48",
   "item.summy-reliquary-apocrypha.wing_feather_sacrament.shift.1": "New Testament healing grants 1 pair of {feather|light feathers}",
   "item.summy-reliquary-apocrypha.wing_feather_sacrament.shift.2": "At 3 or more pairs of {feather|light feathers}, {feather|wings} unfold behind you",
   "item.summy-reliquary-apocrypha.wing_feather_sacrament.shift.3": "At 4 pairs of {feather|light feathers}, a successful shot spends 1 pair and turns one arrow into a {sacrament|Sacrament Arrow}",
@@ -38,6 +41,7 @@
 
   "item.summy-reliquary-apocrypha.inverse_feather_hover": "Inverse Feather Hover",
   "item.summy-reliquary-apocrypha.inverse_feather_hover.desc.1": "\"They shall bear thee up in their hands, lest thou dash thy foot against a stone.\"",
+  "item.summy-reliquary-apocrypha.inverse_feather_hover.desc.2": "— Psalm 91:12",
   "item.summy-reliquary-apocrypha.inverse_feather_hover.shift.1": "While in the {falling|falling} state:",
   "item.summy-reliquary-apocrypha.inverse_feather_hover.shift.2": "Arrow damage {value|+%s%}",
   "item.summy-reliquary-apocrypha.inverse_feather_hover.shift.3": "New Testament trigger chance x{value|%s%}",
@@ -47,6 +51,7 @@
 
   "item.summy-reliquary-apocrypha.paired_wings": "Paired Wings Synergy",
   "item.summy-reliquary-apocrypha.paired_wings.desc.1": "\"Can two walk together, except they be agreed?\"",
+  "item.summy-reliquary-apocrypha.paired_wings.desc.2": "— Amos 3:3",
   "item.summy-reliquary-apocrypha.paired_wings.shift.1": "Arrow hits have a {value|%s%} chance to summon an extra {holy|holy arrow}",
   "item.summy-reliquary-apocrypha.paired_wings.shift.2": "{holy|Holy arrows} deal {value|%s%} of the triggering arrow as true damage, excluding SE Death Eye",
   "item.summy-reliquary-apocrypha.paired_wings.shift.3": "{holy|Holy arrows} fly at full-charge arrow speed, ignore gravity, pierce entities without limit and are stopped by blocks",

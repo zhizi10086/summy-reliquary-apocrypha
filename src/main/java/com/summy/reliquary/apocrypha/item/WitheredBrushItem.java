@@ -30,7 +30,7 @@ import java.util.List;
  */
 public class WitheredBrushItem extends Item implements ApocryphaKeptCurioItem {
 	/** 暗红（恶魔低语用色） */
-	private static final int DARK_RED = 0xD86A6A;
+	private static final int DARK_RED = 0xB22222;
 
 	public WitheredBrushItem(Properties properties) {
 		super(properties);
