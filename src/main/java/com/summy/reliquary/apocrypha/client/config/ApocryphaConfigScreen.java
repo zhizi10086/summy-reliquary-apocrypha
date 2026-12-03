@@ -67,7 +67,6 @@ public final class ApocryphaConfigScreen extends Screen {
 	private boolean saving;
 	private Component notice;
 	private boolean saveFailed;
-	private boolean chinese;
 	private String query = "";
 	private int left, right, top, bodyTop, contentTop, bodyBottom, navWidth, contentLeft;
 	private int scroll, navScroll, contentHeight, navHeight;
@@ -96,7 +95,6 @@ public final class ApocryphaConfigScreen extends Screen {
 		rows.clear();
 		labels.clear();
 		refreshSearch = false;
-		chinese = minecraft.getLanguageManager().getSelected().startsWith("zh_");
 		palette = switch (selected.path().get(0)) {
 			case "new_testament" -> ANGEL;
 			case "apoptosis" -> DEMON;
@@ -209,7 +207,7 @@ public final class ApocryphaConfigScreen extends Screen {
 				+ Math.max(up.visible ? BUTTON_HEIGHT : 0, breadcrumb.size() * (font.lineHeight + 1));
 		groupTooltip = null;
 		if (query.isBlank()) {
-			Component description = playerDescription(selected.translation(), selected.comment());
+			Component description = description(selected.translation());
 			if (description != null) {
 				if (selected.children().isEmpty()) groupTooltip = description;
 				else y = label(textLeft, y, description, bodyWidth, MUTED) + 8;
@@ -286,7 +284,9 @@ public final class ApocryphaConfigScreen extends Screen {
 			field.setMaxLength(40);
 			field.setEditable(editable() && !saving);
 			Draft pending = drafts.get(entry);
-			field.setValue(pending != null && pending.text() != null ? pending.text() : String.valueOf(current));
+			field.setFilter(entry::allowsNumberInput);
+			field.setValue(pending != null && pending.text() != null ? pending.text()
+					: ApocryphaConfigEntries.formatNumber((Number) current));
 			field.setResponder(value -> {
 				Object parsed = entry.parseNumber(value);
 				field.setTextColor(parsed == null ? ERROR : TEXT);
@@ -701,16 +701,6 @@ public final class ApocryphaConfigScreen extends Screen {
 		return Language.getInstance().has(key) ? Component.translatable(key) : null;
 	}
 
-	private Component playerDescription(String translation, String comment) {
-		Component translated = description(translation);
-		if (translated != null) return translated;
-		if (!chinese || comment == null) return null;
-		// Loader 会给注释追加默认值与范围，界面改用本地化的提示。
-		String text = String.join("\n", comment.lines().map(String::stripLeading).filter(line -> !line.startsWith("Range:")
-				&& !line.startsWith("Default:") && !line.startsWith("Allowed Values:")).toList()).strip();
-		return text.isBlank() ? null : Component.literal(text);
-	}
-
 	private static Component unit(Entry entry) {
 		String key = entry.path().get(entry.path().size() - 1);
 		String unit;
@@ -748,7 +738,7 @@ public final class ApocryphaConfigScreen extends Screen {
 
 	private Component entryDetails(Entry entry) {
 		var detail = Component.empty();
-		Component description = playerDescription(entry.spec().getTranslationKey(), entry.spec().getComment());
+		Component description = description(entry.spec().getTranslationKey());
 		if (description != null) detail.append(description).append("\n");
 		else {
 			Component unit = unit(entry);
@@ -761,7 +751,7 @@ public final class ApocryphaConfigScreen extends Screen {
 
 	private static Component formattedValue(Object value) {
 		if (value instanceof Boolean enabled) return tr(enabled ? "on" : "off");
-		return Component.literal(value.toString());
+		return Component.literal(ApocryphaConfigEntries.formatNumber((Number) value));
 	}
 
 	private static ItemStack icon(String root) {

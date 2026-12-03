@@ -6,16 +6,24 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 import net.minecraft.locale.Language;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 final class ApocryphaConfigEntries {
 	private static final ModConfigSpec SPEC = ApocryphaConfig.SPEC;
 
-	record Group(List<String> path, String translation, String comment, List<Entry> entries, List<Group> children) {
+	private static final int MAX_DECIMAL_PLACES = 2;
+	private static final Pattern INTEGER_INPUT = Pattern.compile("[+-]?[0-9]*");
+	private static final Pattern DECIMAL_INPUT = Pattern.compile("[+-]?[0-9]*(?:\\.[0-9]{0,"
+			+ MAX_DECIMAL_PLACES + "})?");
+
+	record Group(List<String> path, String translation, List<Entry> entries, List<Group> children) {
 	}
 
 	record Entry(List<String> path, ModConfigSpec.ConfigValue<?> value, ModConfigSpec.ValueSpec spec) {
@@ -32,13 +40,18 @@ final class ApocryphaConfigEntries {
 			return candidate != null && spec.test(candidate);
 		}
 
+		boolean allowsNumberInput(String text) {
+			Pattern input = spec.getDefault() instanceof Integer ? INTEGER_INPUT : DECIMAL_INPUT;
+			return input.matcher(text).matches();
+		}
+
 		Object parseNumber(String text) {
 			try {
 				Object number;
 				if (spec.getDefault() instanceof Integer) {
-					number = Integer.valueOf(text.strip());
+					number = Integer.valueOf(text);
 				} else {
-					double parsed = Double.parseDouble(text.strip());
+					double parsed = Double.parseDouble(text);
 					if (!Double.isFinite(parsed)) return null;
 					number = parsed;
 				}
@@ -61,6 +74,14 @@ final class ApocryphaConfigEntries {
 		}
 	}
 
+	static String formatNumber(Number value) {
+		if (value instanceof Double decimal) {
+			return BigDecimal.valueOf(decimal).setScale(MAX_DECIMAL_PLACES, RoundingMode.HALF_UP)
+					.stripTrailingZeros().toPlainString();
+		}
+		return value.toString();
+	}
+
 	static List<Group> groups() {
 		return loadGroup(List.of(), SPEC.getValues()).children();
 	}
@@ -80,7 +101,7 @@ final class ApocryphaConfigEntries {
 			}
 		});
 		children.sort(Comparator.comparing(group -> Language.getInstance().getOrDefault(group.translation())));
-		return new Group(path, SPEC.getLevelTranslationKey(path), SPEC.getLevelComment(path),
+		return new Group(path, SPEC.getLevelTranslationKey(path),
 				List.copyOf(entries), List.copyOf(children));
 	}
 
