@@ -8,7 +8,8 @@
 
 - [Summy Reliquary](https://github.com/zhizi10086/summy-reliquary)（**必需前置**）：本模组的栏位体系、真实伤害
   与「全伤害增幅」乘区、天使标记门槛、圣心箭矢追踪等机制都直接复用它的公开 API。
-  本模组**不包含** SR 的任何代码或素材副本（`libs/` 里的 SR jar 仅作为编译期与开发运行期的前置）。
+  内置配置页的布局、交互与配色改编自作者 Summy 的 Summy Reliquary 2.0.3-rc.24。
+  随包附带原许可（META-INF/licenses/summy-reliquary.txt）。
 - [Curios](https://modrinth.com/mod/curios)：饰品槽位系统（**必需前置**，转由 SR 一并要求）。
 - [NeoForge](https://neoforged.net/) `21.1.265`（Minecraft 1.21.1）：模组加载器（**必需**）。
 

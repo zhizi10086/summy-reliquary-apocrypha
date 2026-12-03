@@ -3,11 +3,13 @@ package com.summy.reliquary.apocrypha;
 import com.summy.reliquary.apocrypha.client.NewTestamentArrowRenderer;
 import com.summy.reliquary.apocrypha.client.HolyArrowRenderer;
 import com.summy.reliquary.apocrypha.client.WingFeatherSacramentRenderer;
+import com.summy.reliquary.apocrypha.client.config.ApocryphaConfigScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 
@@ -32,6 +34,8 @@ public final class ApocryphaClient {
 
 	@SubscribeEvent
 	public static void onClientSetup(FMLClientSetupEvent event) {
+		ModList.get().getModContainerById(Apocrypha.MOD_ID).orElseThrow()
+				.registerExtensionPoint(IConfigScreenFactory.class, (container, parent) -> new ApocryphaConfigScreen(parent));
 		// 光翼：照 SR「邦邦咔邦光环」的做法，用 Curios 的渲染回调画在玩家模型的躯干骨骼上（零延迟跟随）
 		CuriosRendererRegistry.register(Apocrypha.WING_FEATHER_SACRAMENT.get(),
 				WingFeatherSacramentRenderer::new);

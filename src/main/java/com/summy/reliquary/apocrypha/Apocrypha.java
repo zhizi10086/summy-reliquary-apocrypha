@@ -3,6 +3,7 @@ package com.summy.reliquary.apocrypha;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import com.summy.reliquary.apocrypha.config.ApocryphaConfig;
+import com.summy.reliquary.apocrypha.config.ApocryphaConfigMigration;
 import com.summy.reliquary.apocrypha.effect.ArrowDamageBonuses;
 import com.summy.reliquary.apocrypha.effect.Apoptosis;
 import com.summy.reliquary.apocrypha.effect.FallenPlumeWings;
@@ -183,8 +184,10 @@ public class Apocrypha {
 		// Curios 栏位校验谓词：本模组的栏位只接受指定物品
 		ApocryphaSlots.registerValidators();
 
-		// 配置：config/summy_reliquary_apocrypha-common.toml
-		modContainer.registerConfig(ModConfig.Type.COMMON, ApocryphaConfig.SPEC);
+		// 在 NeoForge 读入并校正配置之前迁移旧键。
+		ApocryphaConfigMigration.migrate();
+		modContainer.registerConfig(ModConfig.Type.COMMON, ApocryphaConfig.SPEC,
+				ApocryphaConfigMigration.FILE_NAME);
 
 		// 游戏事件总线（命中判定与散射）。显式注册，不依赖注解自动注册：
 		// 与 SR 的做法一致，避免注解扫描在这个环境里的不确定性。

@@ -56,12 +56,15 @@ public final class ApocryphaNetworking {
 			return;
 		}
 		// 配置监听可能运行在文件监视线程；发包和玩家列表读取都安排到服务端线程。
-		server.execute(() -> {
-			AirJumpSettingsMessage settings = airJumpSettings();
-			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				sendAirJumpSettings(player, settings);
-			}
-		});
+		server.execute(() -> broadcastAirJumpSettings(server));
+	}
+
+	/** 在服务端线程同步当前空跳设置。 */
+	public static void broadcastAirJumpSettings(MinecraftServer server) {
+		AirJumpSettingsMessage settings = airJumpSettings();
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			sendAirJumpSettings(player, settings);
+		}
 	}
 
 	private static AirJumpSettingsMessage airJumpSettings() {
