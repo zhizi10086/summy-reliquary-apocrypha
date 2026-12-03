@@ -258,5 +258,26 @@
   "config.summy_reliquary_apocrypha.apoptosis.withered_brush.fear_seconds_with_fourth.description": "Fear duration after a burst when Withered Brush is also equipped.",
   "config.summy_reliquary_apocrypha.apoptosis.final_song.burst_percent_per_second_with_fifth.description": "Elemental damage each second as a share of the burst damage when Final Song is also equipped.",
   "config.summy_reliquary_apocrypha.apoptosis.final_song.heal_reduction_percent_with_fifth.description": "Healing reduction while the target is injured after a burst when Final Song is also equipped.",
-  "config.summy_reliquary_apocrypha.apoptosis.final_song.damage_taken_bonus_percent_with_fifth.description": "Injured targets take this much extra damage when Final Song is also equipped. Apoptosis elemental damage is exempt."
+  "config.summy_reliquary_apocrypha.apoptosis.final_song.damage_taken_bonus_percent_with_fifth.description": "Injured targets take this much extra damage when Final Song is also equipped. Apoptosis elemental damage is exempt.",
+
+  "config.summy_reliquary_apocrypha.general.description": "Gameplay and debug logging.",
+  "config.summy_reliquary_apocrypha.new_testament.description": "New Testament relics and Falling Arrows.",
+  "config.summy_reliquary_apocrypha.apoptosis.description": "Apoptosis relics and damage buildup.",
+  "config.summy_reliquary_apocrypha.general.enable.description": "Enable the gameplay effects added by SRA.",
+  "config.summy_reliquary_apocrypha.acquisition.subsequent_chance_percent.description": "Chance for each eligible chest to yield a relic you have yet to find.",
+  "config.summy_reliquary_apocrypha.new_testament.base.heal_amount.description": "Health restored by a hit.",
+  "config.summy_reliquary_apocrypha.new_testament.base.scatter_chance_percent.description": "Base chance to trigger Falling Arrows.",
+  "config.summy_reliquary_apocrypha.new_testament.base.scatter_arrow_min.description": "Fewest falling arrows per volley.",
+  "config.summy_reliquary_apocrypha.new_testament.base.scatter_initial_speed.description": "Initial speed of each falling arrow.",
+  "config.summy_reliquary_apocrypha.new_testament.swift_feather_covenant.chance_percent.description": "Base chance to trigger Falling Arrows with Swift Plume Covenant equipped.",
+  "config.summy_reliquary_apocrypha.new_testament.swift_feather_covenant.speed_bonus_percent.description": "Increase to the initial speed of falling arrows.",
+  "config.summy_reliquary_apocrypha.new_testament.wing_feather_sacrament.damage_bonus_percent.description": "Extra damage dealt by Sacrament Arrows.",
+  "config.summy_reliquary_apocrypha.new_testament.inverse_feather_hover.falling_damage_bonus_percent.description": "Extra arrow damage while descending.",
+  "config.summy_reliquary_apocrypha.new_testament.inverse_feather_hover.air_jump_velocity.description": "Initial upward speed of a midair jump.",
+  "config.summy_reliquary_apocrypha.apoptosis.fallen_heaven.bar_max.description": "Apoptosis Damage needed to trigger a burst.",
+  "config.summy_reliquary_apocrypha.apoptosis.fallen_heaven.push_per_hit_base.description": "Apoptosis Damage built up by each eligible melee hit.",
+  "config.summy_reliquary_apocrypha.apoptosis.fallen_heaven.burst_damage.description": "Base elemental damage of a burst.",
+  "config.summy_reliquary_apocrypha.apoptosis.fallen_heaven.heal_reduction_percent.description": "Healing lost while injured.",
+  "config.summy_reliquary_apocrypha.apoptosis.fallen_heaven.injured_seconds.description": "How long targets remain injured after a burst.",
+  "config.summy_reliquary_apocrypha.apoptosis.withered_brush.fear_affects_players.description": "Allow Fear to affect players."
 }
