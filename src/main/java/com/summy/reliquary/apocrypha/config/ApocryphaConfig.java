@@ -3,12 +3,11 @@ package com.summy.reliquary.apocrypha.config;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
- * 配置：config/summy_reliquary_apocrypha-common.toml（文件名由 Forge 的 modId 决定）。
- *
- * <p>按 SR 的习惯只提供配置文件、不做图形界面；改完文件后 Forge 会热加载，效果立即生效。
+ * 通用配置，可通过 TOML 文件或 Configured 编辑。
  */
 public final class ApocryphaConfig {
 	public static final ForgeConfigSpec SPEC;
+	private static final String TRANSLATION_PREFIX = "config.summy_reliquary_apocrypha.";
 
 	private static final ForgeConfigSpec.BooleanValue ENABLE;
 	private static final ForgeConfigSpec.BooleanValue LOG_TRIGGER;
@@ -74,172 +73,248 @@ public final class ApocryphaConfig {
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
-		builder.comment("玩法效果与调试日志").push("general");
+		builder.comment("玩法效果与调试日志")
+				.translation(TRANSLATION_PREFIX + "general").push("general");
 		ENABLE = builder.comment("启用 SRA 玩法效果")
+				.translation(TRANSLATION_PREFIX + "general.enable")
 				.define("enable", true);
 		LOG_TRIGGER = builder
 				.comment("记录新约、凋亡等机制的触发与结算")
+				.translation(TRANSLATION_PREFIX + "general.log_trigger")
 				.define("log_trigger", false);
 		builder.pop();
 
-		builder.comment("佩戴本路线的基础饰品后，可从野外战利品箱获得其余饰品。").push("acquisition");
+		builder.comment("佩戴本路线的基础饰品后，可从野外战利品箱获得其余饰品。")
+				.translation(TRANSLATION_PREFIX + "acquisition").push("acquisition");
 		ACQUISITION_CHANCE_PERCENT = builder
 				.comment("每个合格箱子开出一件未获得饰品的概率（%）")
+				.translation(TRANSLATION_PREFIX + "acquisition.subsequent_chance_percent")
 				.defineInRange("subsequent_chance_percent", 15, 0, 100);
 		ACQUISITION_PITY_CHESTS = builder
 				.comment("连续多少个合格箱子未开出饰品后，下一个必得（0 关闭保底）")
+				.translation(TRANSLATION_PREFIX + "acquisition.pity_chests")
 				.defineInRange("pity_chests", 10, 0, 1000);
 		builder.pop();
 
-		builder.comment("佩戴「新约」时，弓或弩射出的箭命中后会回血，并有概率触发落箭。").push("new_testament");
+		builder.comment("新约系列饰品与落箭设置")
+				.translation(TRANSLATION_PREFIX + "new_testament").push("new_testament");
+
+		builder.comment("佩戴「新约」时，弓或弩射出的箭命中后会回血，并有概率触发落箭。")
+				.translation(TRANSLATION_PREFIX + "new_testament.base").push("base");
 		HEAL_AMOUNT = builder.comment("命中回复的生命值（点）")
+				.translation(TRANSLATION_PREFIX + "new_testament.base.heal_amount")
 				.defineInRange("heal_amount", 0.5D, 0.0D, 100.0D);
 		SCATTER_CHANCE_PERCENT = builder.comment("落箭基础触发概率（%）")
+				.translation(TRANSLATION_PREFIX + "new_testament.base.scatter_chance_percent")
 				.defineInRange("scatter_chance_percent", 35, 0, 100);
 		SCATTER_ARROW_MIN = builder.comment("每轮散射的最少落箭数")
+				.translation(TRANSLATION_PREFIX + "new_testament.base.scatter_arrow_min")
 				.defineInRange("scatter_arrow_min", 3, 1, 64);
 		SCATTER_ARROW_MAX = builder.comment("每轮散射的最多落箭数。上下限填反时会交换。")
+				.translation(TRANSLATION_PREFIX + "new_testament.base.scatter_arrow_max")
 				.defineInRange("scatter_arrow_max", 5, 1, 64);
 		SCATTER_SPAWN_HEIGHT = builder
 				.comment("落箭起点高出目标顶部的距离（格）。末影龙从躯干顶部算起，遇到遮挡时可降低起点。")
+				.translation(TRANSLATION_PREFIX + "new_testament.base.scatter_spawn_height")
 				.defineInRange("scatter_spawn_height", 8.0D, 0.0D, 32.0D);
 		SCATTER_ANGLE_MAX_DEGREES = builder
 				.comment("落箭偏离竖直向下方向的最大角度（度）")
+				.translation(TRANSLATION_PREFIX + "new_testament.base.scatter_angle_max_degrees")
 				.defineInRange("scatter_angle_max_degrees", 25.0D, 0.0D, 90.0D);
 		SCATTER_INITIAL_SPEED = builder
 				.comment("落箭的初速度（格/游戏刻）")
+				.translation(TRANSLATION_PREFIX + "new_testament.base.scatter_initial_speed")
 				.defineInRange("scatter_initial_speed", 1.2D, 0.0D, 4.0D);
 		ARROW_DAMAGE = builder
 				.comment("每支落箭的固定基础伤害（点）")
+				.translation(TRANSLATION_PREFIX + "new_testament.base.arrow_damage")
 				.defineInRange("arrow_damage", 5.0D, 0.0D, 1000.0D);
 		builder.pop();
 
 		builder.comment("「迅羽·协约」与「新约」同戴时生效。")
-				.push("swift_feather_covenant");
+				.translation(TRANSLATION_PREFIX + "new_testament.swift_feather_covenant").push("swift_feather_covenant");
 		SWIFT_CHANCE_PERCENT = builder
 				.comment("落箭基础触发概率（%）")
+				.translation(TRANSLATION_PREFIX + "new_testament.swift_feather_covenant.chance_percent")
 				.defineInRange("chance_percent", 50, 0, 100);
 		SWIFT_SPEED_BONUS_PERCENT = builder
 				.comment("落箭初速度加成（%）")
+				.translation(TRANSLATION_PREFIX + "new_testament.swift_feather_covenant.speed_bonus_percent")
 				.defineInRange("speed_bonus_percent", 50, 0, 400);
 		SWIFT_DAMAGE_RATIO_PERCENT = builder
 				.comment("每支落箭的基础伤害占触发箭伤害的百分比。不计「死亡之眼」加成。",
 						"填 0 时使用「新约」的固定落箭伤害。")
+				.translation(TRANSLATION_PREFIX + "new_testament.swift_feather_covenant.damage_ratio_percent")
 				.defineInRange("damage_ratio_percent", 40, 0, 1000);
 		builder.pop();
 
 		builder.comment("「翼羽·圣餐」与「新约」同戴时，可积攒光羽并射出圣餐之矢。")
-				.push("wing_feather_sacrament");
+				.translation(TRANSLATION_PREFIX + "new_testament.wing_feather_sacrament").push("wing_feather_sacrament");
 		SACRAMENT_DECAY_DELAY_SECONDS = builder
 				.comment("获得光羽后多久开始消退（秒，0 不自动消退）")
+				.translation(TRANSLATION_PREFIX + "new_testament.wing_feather_sacrament.decay_delay_seconds")
 				.defineInRange("decay_delay_seconds", 10, 0, 600);
 		SACRAMENT_DECAY_INTERVAL_SECONDS = builder
 				.comment("光羽逐对消退的间隔（秒）")
+				.translation(TRANSLATION_PREFIX + "new_testament.wing_feather_sacrament.decay_interval_seconds")
 				.defineInRange("decay_interval_seconds", 2, 1, 600);
 		SACRAMENT_DAMAGE_BONUS_PERCENT = builder
 				.comment("圣餐之矢的伤害加成（%）")
+				.translation(TRANSLATION_PREFIX + "new_testament.wing_feather_sacrament.damage_bonus_percent")
 				.defineInRange("damage_bonus_percent", 30, 0, 1000);
 		SACRAMENT_ARROW_COUNT = builder
 				.comment("圣餐之矢的基础落箭数量（固定值）")
+				.translation(TRANSLATION_PREFIX + "new_testament.wing_feather_sacrament.arrow_count")
 				.defineInRange("arrow_count", 5, 1, 64);
 		builder.pop();
 
 		builder.comment("「逆羽·滞空」提供缓降和空中跳跃，下落时强化射击。")
-				.push("inverse_feather_hover");
+				.translation(TRANSLATION_PREFIX + "new_testament.inverse_feather_hover").push("inverse_feather_hover");
 		HOVER_FALLING_DAMAGE_PERCENT = builder
 				.comment("下落时的箭矢伤害加成（%）")
+				.translation(TRANSLATION_PREFIX + "new_testament.inverse_feather_hover.falling_damage_bonus_percent")
 				.defineInRange("falling_damage_bonus_percent", 15, 0, 1000);
 		HOVER_FALLING_CHANCE_PERCENT = builder
 				.comment("下落时的落箭触发概率倍率（%，150 表示基础概率 ×1.5）")
+				.translation(TRANSLATION_PREFIX + "new_testament.inverse_feather_hover.falling_chance_percent")
 				.defineInRange("falling_chance_percent", 150, 0, 1000);
 		HOVER_GLIDE_REDUCTION_PERCENT = builder
 				.comment("按住潜行键时，下落速度和有效坠落距离的缩减比例（%）")
+				.translation(TRANSLATION_PREFIX + "new_testament.inverse_feather_hover.glide_reduction_percent")
 				.defineInRange("glide_reduction_percent", 75, 0, 100);
 		HOVER_AIR_JUMPS = builder
 				.comment("每次离地可额外跳跃的次数")
+				.translation(TRANSLATION_PREFIX + "new_testament.inverse_feather_hover.air_jumps")
 				.defineInRange("air_jumps", 1, 0, 8);
 		HOVER_AIR_JUMP_VELOCITY = builder
 				.comment("空中跳跃的向上初速度（格/游戏刻）")
+				.translation(TRANSLATION_PREFIX + "new_testament.inverse_feather_hover.air_jump_velocity")
 				.defineInRange("air_jump_velocity", 0.5D, 0.0D, 4.0D);
 		builder.pop();
 
 		builder.comment("「比翼·连携」可触发圣光矢，与「新约」同戴时还能联动落箭。")
-				.push("paired_wings");
+				.translation(TRANSLATION_PREFIX + "new_testament.paired_wings").push("paired_wings");
 		PAIRED_HOLY_CHANCE_PERCENT = builder
 				.comment("箭矢命中后独立触发圣光矢的概率（%）")
+				.translation(TRANSLATION_PREFIX + "new_testament.paired_wings.holy_arrow_chance_percent")
 				.defineInRange("holy_arrow_chance_percent", 20, 0, 100);
 		PAIRED_HOLY_DAMAGE_RATIO_PERCENT = builder
 				.comment("圣光矢伤害占触发箭伤害的百分比。不计「死亡之眼」加成。")
+				.translation(TRANSLATION_PREFIX + "new_testament.paired_wings.holy_arrow_damage_ratio_percent")
 				.defineInRange("holy_arrow_damage_ratio_percent", 100, 0, 1000);
 		builder.pop();
+		builder.pop();
 
-		builder.comment("佩戴「堕天」时，近战命中可积累凋亡损伤。积满后引发损伤爆发。").push("apoptosis");
+		builder.comment("凋亡系列饰品与损伤设置")
+				.translation(TRANSLATION_PREFIX + "apoptosis").push("apoptosis");
+
+		builder.comment("佩戴「堕天」时，近战命中可积累凋亡损伤。积满后引发损伤爆发。")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven").push("fallen_heaven");
 		APOPTOSIS_BAR_MAX = builder
 				.comment("触发损伤爆发所需的损伤点数")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven.bar_max")
 				.defineInRange("bar_max", 100.0D, 1.0D, 10000.0D);
 		APOPTOSIS_PUSH_PER_HIT_BASE = builder
 				.comment("每次有效近战命中积累的损伤点数")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven.push_per_hit_base")
 				.defineInRange("push_per_hit_base", 16.67D, 0.01D, 10000.0D);
 		APOPTOSIS_BURST_DAMAGE = builder
 				.comment("损伤爆发的基础元素伤害（点）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven.burst_damage")
 				.defineInRange("burst_damage", 30.0D, 0.0D, 10000.0D);
 		APOPTOSIS_EXTRA_DAMAGE_PERCENT = builder
 				.comment("损伤状态下的元素附伤（%，按该次伤害计算）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven.extra_damage_percent")
 				.defineInRange("extra_damage_percent", 10.0D, 0.0D, 1000.0D);
 		APOPTOSIS_HEAL_REDUCTION_PERCENT = builder
 				.comment("损伤状态下的治疗削减（%）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven.heal_reduction_percent")
 				.defineInRange("heal_reduction_percent", 50.0D, 0.0D, 100.0D);
 		APOPTOSIS_INJURED_SECONDS = builder
 				.comment("损伤状态持续时间（秒）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven.injured_seconds")
 				.defineInRange("injured_seconds", 5, 1, 600);
 		APOPTOSIS_RESISTANCE_SECONDS = builder
 				.comment("损伤状态结束后的抵抗时间（秒）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven.resistance_seconds")
 				.defineInRange("resistance_seconds", 5, 0, 600);
+		APOPTOSIS_IDLE_CLEAR_SECONDS = builder
+				.comment("损伤进度清空前的等待时间（秒，从最后一次积累损伤起算，0 关闭清空）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_heaven.idle_clear_seconds")
+				.defineInRange("idle_clear_seconds", 30, 0, 3600);
+		builder.pop();
+
+		builder
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_plume").push("fallen_plume");
 		APOPTOSIS_PUSH_PER_HIT_WITH_SECOND = builder
 				.comment("同戴「坠羽」时，每次有效近战命中积累的损伤点数")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_plume.push_per_hit_with_second")
 				.defineInRange("push_per_hit_with_second", 25.00D, 0.01D, 10000.0D);
 		APOPTOSIS_BURST_RATIO_WITH_SECOND_PERCENT = builder
 				.comment("同戴「坠羽」时，爆发伤害按本轮积累损伤的命中伤害总和计算（%）。")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_plume.burst_ratio_with_second_percent")
 				.defineInRange("burst_ratio_with_second_percent", 60.0D, 0.0D, 1000.0D);
 		APOPTOSIS_EXTRA_DAMAGE_PERCENT_WITH_SECOND = builder
 				.comment("同戴「坠羽」时，损伤状态下的元素附伤（%，按该次伤害计算）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_plume.extra_damage_percent_with_second")
 				.defineInRange("extra_damage_percent_with_second", 20.0D, 0.0D, 1000.0D);
 		APOPTOSIS_WING_SECONDS = builder
 				.comment("同戴「坠羽」引爆后，翅膀的持续时间（秒）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.fallen_plume.wing_seconds")
 				.defineInRange("wing_seconds", 5, 0, 600);
-		APOPTOSIS_IDLE_CLEAR_SECONDS = builder
-				.comment("损伤进度清空前的等待时间（秒，从最后一次积累损伤起算，0 关闭清空）")
-				.defineInRange("idle_clear_seconds", 30, 0, 3600);
+		builder.pop();
+
+		builder
+				.translation(TRANSLATION_PREFIX + "apoptosis.scourged_heart").push("scourged_heart");
 		APOPTOSIS_EXECUTE_THRESHOLD_PERCENT = builder
 				.comment("「笞心」斩杀的生命值阈值（%，按目标最大生命值计算）。以本次受伤后的生命值判定。")
+				.translation(TRANSLATION_PREFIX + "apoptosis.scourged_heart.execute_threshold_percent")
 				.defineInRange("execute_threshold_percent", 15.0D, 0.0D, 100.0D);
 		APOPTOSIS_EXECUTE_DAMAGE_PERCENT_OF_MAX = builder
 				.comment("「笞心」斩杀的元素伤害（%，按目标最大生命值计算）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.scourged_heart.execute_damage_percent_of_max")
 				.defineInRange("execute_damage_percent_of_max", 100.0D, 0.0D, 1000.0D);
 		APOPTOSIS_BURST_MULTIPLIER_WITH_THIRD = builder
 				.comment("同戴「笞心」引爆时的爆发伤害倍率")
+				.translation(TRANSLATION_PREFIX + "apoptosis.scourged_heart.burst_multiplier_with_third")
 				.defineInRange("burst_multiplier_with_third", 1.5D, 0.0D, 10.0D);
 		APOPTOSIS_EXTRA_MULTIPLIER_WITH_THIRD = builder
 				.comment("同戴「笞心」引爆后，元素附伤的倍率")
+				.translation(TRANSLATION_PREFIX + "apoptosis.scourged_heart.extra_multiplier_with_third")
 				.defineInRange("extra_multiplier_with_third", 1.5D, 0.0D, 10.0D);
+		builder.pop();
+
+		builder
+				.translation(TRANSLATION_PREFIX + "apoptosis.withered_brush").push("withered_brush");
 		APOPTOSIS_RESISTANCE_CUT_SECONDS_WITH_FOURTH = builder
 				.comment("「枯笔」近战命中时缩短的损伤抵抗时间（秒）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.withered_brush.resistance_cut_seconds_with_fourth")
 				.defineInRange("resistance_cut_seconds_with_fourth", 1, 0, 100);
 		APOPTOSIS_FEAR_SECONDS_WITH_FOURTH = builder
 				.comment("同戴「枯笔」引爆后的恐惧时间（秒）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.withered_brush.fear_seconds_with_fourth")
 				.defineInRange("fear_seconds_with_fourth", 1, 0, 600);
 		APOPTOSIS_FEAR_AFFECTS_PLAYERS = builder
 				.comment("允许恐惧影响玩家")
+				.translation(TRANSLATION_PREFIX + "apoptosis.withered_brush.fear_affects_players")
 				.define("fear_affects_players", false);
+		builder.pop();
+
+		builder
+				.translation(TRANSLATION_PREFIX + "apoptosis.final_song").push("final_song");
 		APOPTOSIS_BURST_PERCENT_PER_SECOND_WITH_FIFTH = builder
 				.comment("同戴「终歌」引爆后，每秒的元素伤害占本次爆发伤害的百分比")
+				.translation(TRANSLATION_PREFIX + "apoptosis.final_song.burst_percent_per_second_with_fifth")
 				.defineInRange("burst_percent_per_second_with_fifth", 25.0D, 0.0D, 100.0D);
 		APOPTOSIS_HEAL_REDUCTION_PERCENT_WITH_FIFTH = builder
 				.comment("同戴「终歌」引爆后，损伤状态下的治疗削减（%）")
+				.translation(TRANSLATION_PREFIX + "apoptosis.final_song.heal_reduction_percent_with_fifth")
 				.defineInRange("heal_reduction_percent_with_fifth", 95.0D, 0.0D, 100.0D);
 		APOPTOSIS_DAMAGE_TAKEN_BONUS_PERCENT_WITH_FIFTH = builder
 				.comment("同戴「终歌」引爆后，损伤状态下的受伤增幅（%）。凋亡元素伤害除外。")
+				.translation(TRANSLATION_PREFIX + "apoptosis.final_song.damage_taken_bonus_percent_with_fifth")
 				.defineInRange("damage_taken_bonus_percent_with_fifth", 30.0D, 0.0D, 1000.0D);
+		builder.pop();
 		builder.pop();
 
 		SPEC = builder.build();

@@ -241,7 +241,8 @@ Forge 1.20.1（推荐 47.4.10+）｜ JEI 15.59.0.211（可选，仅提供获取�
 
 ## 配置
 
-文件：`config/summy_reliquary_apocrypha-common.toml`（改完 Forge 会热加载，无需重启）。
+配置保存在 `config/summy_reliquary_apocrypha-common.toml`，Forge 会热加载文件改动。
+安装 Configured 后，可在配置页进入「通用设置」「饰品获取」「新约系列」或「凋亡系列」。两套饰品各按单件分组。
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
@@ -249,47 +250,47 @@ Forge 1.20.1（推荐 47.4.10+）｜ JEI 15.59.0.211（可选，仅提供获取�
 | `[general] log_trigger` | false | 全局调试日志开关（见下） |
 | `[acquisition] subsequent_chance_percent` | 15 | 佩戴基础件后，每个合格野箱获得缺失后四件之一的概率（%；设为 0 时仍受 `pity_chests` 保底） |
 | `pity_chests` | 10 | 连续多少箱未出货后下一箱必得；0 = 关闭保底 |
-| `[new_testament] heal_amount` | 0.5 | 弓 / 弩命中后的回血 |
+| `[new_testament.base] heal_amount` | 0.5 | 弓 / 弩命中后的回血 |
 | `scatter_chance_percent` | 35 | 触发落箭散射的概率（%） |
 | `scatter_arrow_min` / `scatter_arrow_max` | 3 / 5 | 每批落箭数量区间 |
 | `scatter_spawn_height` | 8.0 | 生成高度（相对目标碰撞箱顶部，格） |
 | `scatter_angle_max_degrees` | 25.0 | 散布角上限（竖直向下为 0°） |
 | `scatter_initial_speed` | 1.2 | 落箭初速（格/tick） |
 | `arrow_damage` | 5.0 | 落箭的**固定伤害**（真实伤害；可破第三方上限，但不吃 SR / SE 增伤） |
-| `[swift_feather_covenant] chance_percent` | 50 | 迅羽档的落箭触发概率（替换基础 35%） |
+| `[new_testament.swift_feather_covenant] chance_percent` | 50 | 迅羽档的落箭触发概率（替换基础 35%） |
 | `speed_bonus_percent` | 50 | 迅羽档的落箭初速加成（%） |
 | `damage_ratio_percent` | 40 | 迅羽档的落箭伤害系数（触发之箭金额剔除 SE 死亡之眼后的 %，固定结算且不吃增伤） |
-| `[wing_feather_sacrament] decay_delay_seconds` | 10 | 脱战多少秒后开始熄灭光羽 |
+| `[new_testament.wing_feather_sacrament] decay_delay_seconds` | 10 | 脱战多少秒后开始熄灭光羽 |
 | `decay_interval_seconds` | 2 | 开始熄灭后每隔多少秒熄 1 对 |
 | `damage_bonus_percent` | 30 | 圣餐之矢的伤害加成（%，在 SR 乘区之前放大） |
 | `arrow_count` | 5 | 圣餐之矢的落箭数量（固定值） |
-| `[inverse_feather_hover] falling_damage_bonus_percent` | 15 | 下落状态下的箭矢伤害加成（%，与圣餐之矢同轴相加） |
+| `[new_testament.inverse_feather_hover] falling_damage_bonus_percent` | 15 | 下落状态下的箭矢伤害加成（%，与圣餐之矢同轴相加） |
 | `falling_chance_percent` | 150 | 下落状态下新约触发概率的倍率（150 = 生效基础值 ×1.5） |
 | `glide_reduction_percent` | 75 | 缓降：下落速度与坠落高度的折减（%，75 = 只按 25% 计） |
 | `air_jumps` | 1 | 每段离地可用的额外跳跃次数（落地重置） |
 | `air_jump_velocity` | 0.5 | 空中额外跳跃的向上初速（格/tick，原版起跳为 0.42） |
-| `[paired_wings] holy_arrow_chance_percent` | 20 | 弓箭命中时追加一支穿透圣光矢的概率（%） |
+| `[new_testament.paired_wings] holy_arrow_chance_percent` | 20 | 弓箭命中时追加一支穿透圣光矢的概率（%） |
 | `holy_arrow_damage_ratio_percent` | 100 | 圣光矢的伤害比例（%）：伤害 = 触发之箭金额剔除 SE 死亡之眼后的值 × 该比例，固定结算且不吃增伤 |
-| `[apoptosis] bar_max` | 100.0 | 凋亡损伤条的总点数（满值触发爆条） |
+| `[apoptosis.fallen_heaven] bar_max` | 100.0 | 凋亡损伤条的总点数（满值触发爆条） |
 | `push_per_hit_base` | 16.67 | 基础档每次可信近战增加的损伤点数（默认 6 刀爆条） |
 | `burst_damage` | 30.0 | 爆条的元素伤害（点） |
 | `extra_damage_percent` | 10.0 | 损伤状态期间目标受伤额外附加的元素伤害（%） |
 | `heal_reduction_percent` | 50.0 | 损伤状态期间目标的治疗削减（%） |
 | `injured_seconds` | 5 | 损伤状态持续秒数（条在此期间从满线性回退到 0） |
 | `resistance_seconds` | 5 | 损伤抵抗持续秒数（期间不再累积凋亡损伤） |
-| `push_per_hit_with_second` | 25.00 | 同戴堕天与坠羽时每次可信近战增加的损伤点数（默认 4 刀爆条） |
+| `idle_clear_seconds` | 30 | 连续多少秒没被推过条就清空损伤进度（0 = 关闭） |
+| `[apoptosis.fallen_plume] push_per_hit_with_second` | 25.00 | 同戴堕天与坠羽时每次可信近战增加的损伤点数（默认 4 刀爆条） |
 | `burst_ratio_with_second_percent` | 60.0 | 同戴堕天与坠羽时爆条伤害比例（%）：爆伤 = 本轮推条伤害之和 × 该值 |
 | `extra_damage_percent_with_second` | 20.0 | 同戴堕天与坠羽时损伤状态的附加伤害比例（%） |
 | `wing_seconds` | 5 | 同戴堕天与坠羽并爆条时翅膀的持续秒数 |
-| `idle_clear_seconds` | 30 | 连续多少秒没被推过条就清空损伤进度（0 = 关闭） |
-| `execute_threshold_percent` | 15.0 | 「笞心」斩杀的血量阈值（%） |
+| `[apoptosis.scourged_heart] execute_threshold_percent` | 15.0 | 「笞心」斩杀的血量阈值（%） |
 | `execute_damage_percent_of_max` | 100.0 | 斩杀伤害 = 目标最大生命 × 该比例（%） |
 | `burst_multiplier_with_third` | 1.5 | 同戴堕天与笞心并亲手引爆时最终爆条伤害的乘数 |
 | `extra_multiplier_with_third` | 1.5 | 同戴堕天与笞心时附加比例的乘数 |
-| `resistance_cut_seconds_with_fourth` | 1 | 枯笔每次近战直击削减的抵抗秒数（可独立生效） |
+| `[apoptosis.withered_brush] resistance_cut_seconds_with_fourth` | 1 | 枯笔每次近战直击削减的抵抗秒数（可独立生效） |
 | `fear_seconds_with_fourth` | 1 | 同戴堕天与枯笔并亲手引爆时目标的恐惧秒数 |
 | `fear_affects_players` | false | 恐惧是否也对玩家生效（指令可热切换） |
-| `burst_percent_per_second_with_fifth` | 25.0 | 同戴堕天与终歌并亲手引爆时，每秒结算「本次爆伤 × 该比例%」 |
+| `[apoptosis.final_song] burst_percent_per_second_with_fifth` | 25.0 | 同戴堕天与终歌并亲手引爆时，每秒结算「本次爆伤 × 该比例%」 |
 | `heal_reduction_percent_with_fifth` | 95.0 | 同戴堕天与终歌时损伤状态的减疗比例（%） |
 | `damage_taken_bonus_percent_with_fifth` | 30.0 | 同戴堕天与终歌时损伤状态目标的受伤加成（%） |
 
@@ -299,6 +300,8 @@ Forge 1.20.1（推荐 47.4.10+）｜ JEI 15.59.0.211（可选，仅提供获取�
 `push_per_hit_base=16.67` / `push_per_hit_with_second=25.00` 后手动清理旧键；默认 6/4 刀爆条保持不变。
 
 **0.1.4 配置迁移**：`log_trigger` 从 `[new_testament]` 移到 `[general]`，键名和默认值不变。旧位置的值不会自动迁移。
+
+**0.1.7 配置迁移**：首次启动时会迁移旧版新约和凋亡的配置值。同一项在新旧位置都存在时，采用新位置的值。已有配置的原文件会备份为同目录的 `summy_reliquary_apocrypha-common.toml.before-configured-layout-*.bak`。
 
 **固定真伤口径**：落箭、圣光矢与凋亡元素伤害同时登记在 SR `#summy-reliquary:fixed_true_damage_no_bonus`
 和 SE `#summy_enchantment:no_deaths_blessing_outgoing`。常规命中经 `TrueDamageLimits.hurt` 破除第三方上限，
@@ -450,11 +453,11 @@ libs/                       前置模组 Summy Reliquary 的生产 jar（**必�
   天花板压回（看调试日志的「落箭起点」行）；戴圣心时会被追踪收拢（预期）。
 - **真伤还是被无敌帧吞**：确认 SR 版本 ≥ 2.0.0-forge（本模组已把前置下限提到该版本），并确认 SR 的
   `[combat] clear_iframes_after_true_damage=true`；本模组自 1.8.6 起不再做这条旁路。
-- **二段跳没反应 / 只能跳一次**：确认 `[inverse_feather_hover] air_jumps` > 0 且饰品已佩戴；
+- **二段跳没反应 / 只能跳一次**：确认 `[new_testament.inverse_feather_hover] air_jumps` > 0 且饰品已佩戴；
   二段跳要求**离地之后松开过跳跃键**（一直按住不松不会触发，这是为了不把地面起跳那一次按键算进来）、
   创造模式飞行中不触发；每段离地只有 `air_jumps` 次，落地或攀爬梯子后才会补满（打开 `log_trigger`
   能看到「逆羽·滞空：{玩家} 空中跳跃 1/1」）。
-- **圣光矢没出现 / 伤害不对**：确认 `[paired_wings] holy_arrow_chance_percent` > 0 且饰品戴在「新约-启示」；
+- **圣光矢没出现 / 伤害不对**：确认 `[new_testament.paired_wings] holy_arrow_chance_percent` > 0 且饰品戴在「新约-启示」；
   没戴「新约」时它只按 20% 独立掷点、不参与协同。伤害是「触发之箭金额 + `holy_arrow_damage_bonus`」且**钉住**，
   所以不要拿它跟「固定 5 点」的落箭比 —— 打开 `log_trigger` 看「圣光矢」掷点行、「协同触发」行与
   「圣光矢命中 …（钉住：触发箭金额 + 6.0）」行即可核对。
