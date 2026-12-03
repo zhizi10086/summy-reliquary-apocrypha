@@ -8,6 +8,7 @@ import com.summy.reliquary.item.CurioItemSupport;
 import com.summy.reliquary.item.ReliquaryTooltips;
 import com.summy.reliquary.text.ReliquaryFaction;
 import com.summy.reliquary.text.SinTexts;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
@@ -59,6 +60,8 @@ public class PairedWingsItem extends Item implements ApocryphaKeptCurioItem {
 		ReliquaryTooltips.add(tooltip,
 				Component.translatable("item.summy-reliquary-apocrypha.paired_wings.desc.1")
 						.withStyle(Style.EMPTY.withColor(TextColor.fromRgb(PALE_GOLD)).withItalic(true)));
+		ReliquaryTooltips.add(tooltip, Component.translatable("item.summy-reliquary-apocrypha.paired_wings.desc.2")
+				.withStyle(ChatFormatting.GRAY));
 
 		// 缺天使标记：只显示名字 + 门槛提示行，不剧透功能
 		if (ReliquaryTooltips.angelLocked()) {
