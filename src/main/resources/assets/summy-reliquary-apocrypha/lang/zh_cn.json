@@ -76,7 +76,7 @@
   "death.attack.summy-reliquary-apocrypha.apoptosis_element.player": "%1$s 在 %2$s 的凋亡下溃散",
 
   "item.summy-reliquary-apocrypha.fallen_heaven": "堕天",
-  "item.summy-reliquary-apocrypha.fallen_heaven.desc.1": "“祂不肯给的，你可以自己拿。”",
+  "item.summy-reliquary-apocrypha.fallen_heaven.desc.1": "“祂不肯给的，用你的手去拿。”",
   "item.summy-reliquary-apocrypha.fallen_heaven.shift.1": "佩戴时，可信近战命中可推进{apoptosis|凋亡损伤}",
   "item.summy-reliquary-apocrypha.fallen_heaven.shift.2": "每次推进 {value|%s} 点；达到 {value|%s} 点时{burst|爆发}并造成 {value|%s} {element|元素伤害}",
   "item.summy-reliquary-apocrypha.fallen_heaven.shift.3": "爆发后进入 {value|%s} 秒{state|损伤状态}：受到伤害时额外附加 {value|%s%} {element|元素伤害}，受到治疗 −{value|%s%}",
@@ -92,7 +92,7 @@
   "item.summy-reliquary-apocrypha.fallen_plume.shift.4": "爆发时在身后展开翅膀 {value|%s} 秒，再次爆发可刷新",
 
   "item.summy-reliquary-apocrypha.scourged_heart": "笞心",
-  "item.summy-reliquary-apocrypha.scourged_heart.desc.1": "“你听，他的心还在跳。”",
+  "item.summy-reliquary-apocrypha.scourged_heart.desc.1": "“心还跳着。正好。”",
   "item.summy-reliquary-apocrypha.scourged_heart.shift.1": "需同时佩戴{apoptosis|堕天}并亲手引爆；{burst|损伤爆发}伤害 ×{value|%s%}",
   "item.summy-reliquary-apocrypha.scourged_heart.shift.2": "{state|损伤状态}期间元素附伤 ×{value|%s%}",
   "item.summy-reliquary-apocrypha.scourged_heart.shift.3": "本击结算后，若目标仍存活且生命值 ≤{value|%s%}，则额外造成相当于其最大生命值 {value|%s%} 的{element|元素伤害}，每段{state|损伤状态}限一次",
@@ -104,7 +104,7 @@
   "item.summy-reliquary-apocrypha.withered_brush.shift.3": "使用 {value|/summyapocrypha fear players on} 可使{fear|恐惧}对玩家生效",
 
   "item.summy-reliquary-apocrypha.final_song": "终歌",
-  "item.summy-reliquary-apocrypha.final_song.desc.1": "“你先走吧，他还没听完。”",
+  "item.summy-reliquary-apocrypha.final_song.desc.1": "“曲未终，人难散。”",
   "item.summy-reliquary-apocrypha.final_song.shift.1": "需同时佩戴{apoptosis|堕天}并亲手引爆；{state|损伤状态}期间，每秒造成本次{burst|损伤爆发} {value|%s%} 的{element|元素伤害}",
   "item.summy-reliquary-apocrypha.final_song.shift.2": "{state|损伤状态}减疗提升至 {value|%s%}",
   "item.summy-reliquary-apocrypha.final_song.shift.3": "{state|损伤状态}下，目标所受伤害 +{value|%s%}（凋亡{element|元素伤害}除外）",

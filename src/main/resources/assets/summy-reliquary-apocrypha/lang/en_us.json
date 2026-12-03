@@ -76,7 +76,7 @@
   "death.attack.summy-reliquary-apocrypha.apoptosis_element.player": "%1$s was consumed by %2$s's apoptosis",
 
   "item.summy-reliquary-apocrypha.fallen_heaven": "Fallen Heaven",
-  "item.summy-reliquary-apocrypha.fallen_heaven.desc.1": "\"What He won't give you, you can take for yourself.\"",
+  "item.summy-reliquary-apocrypha.fallen_heaven.desc.1": "\"What He won't give you, take with your own hands.\"",
   "item.summy-reliquary-apocrypha.fallen_heaven.shift.1": "While equipped, trusted melee hits advance {apoptosis|Apoptosis Damage}",
   "item.summy-reliquary-apocrypha.fallen_heaven.shift.2": "Each hit advances it by {value|%s}; at {value|%s} it {burst|bursts} for {value|%s} {element|elemental damage}",
   "item.summy-reliquary-apocrypha.fallen_heaven.shift.3": "The target then enters a {value|%s} s {state|Injured} state: incoming damage adds {value|%s%} {element|elemental damage} and healing is cut by {value|%s%}",
@@ -92,7 +92,7 @@
   "item.summy-reliquary-apocrypha.fallen_plume.shift.4": "A pair of wings unfolds for {value|%s} s when it bursts, refreshed on every burst",
 
   "item.summy-reliquary-apocrypha.scourged_heart": "Scourged Heart",
-  "item.summy-reliquary-apocrypha.scourged_heart.desc.1": "\"Listen, his heart is still beating.\"",
+  "item.summy-reliquary-apocrypha.scourged_heart.desc.1": "\"The heart's still beating. Good.\"",
   "item.summy-reliquary-apocrypha.scourged_heart.shift.1": "Requires {apoptosis|Fallen Heaven} and your own burst; {burst|burst} damage x{value|%s%}",
   "item.summy-reliquary-apocrypha.scourged_heart.shift.2": "Elemental bonus damage while {state|Injured} x{value|%s%}",
   "item.summy-reliquary-apocrypha.scourged_heart.shift.3": "Once per {state|Injured} state, if the target survives the hit with {value|%s%} health or less, deal {value|%s%} of its max health as extra {element|elemental damage}",
@@ -104,7 +104,7 @@
   "item.summy-reliquary-apocrypha.withered_brush.shift.3": "Use {value|/summyapocrypha fear players on} to make {fear|fear} affect players",
 
   "item.summy-reliquary-apocrypha.final_song": "Final Song",
-  "item.summy-reliquary-apocrypha.final_song.desc.1": "\"Go on ahead—he hasn't finished listening.\"",
+  "item.summy-reliquary-apocrypha.final_song.desc.1": "\"The song plays on, and no one leaves.\"",
   "item.summy-reliquary-apocrypha.final_song.shift.1": "Requires {apoptosis|Fallen Heaven} and your own burst; while {state|Injured} the target takes {value|%s%} of this {burst|burst} as {element|elemental damage} every second",
   "item.summy-reliquary-apocrypha.final_song.shift.2": "Healing reduction while {state|Injured} rises to {value|%s%}",
   "item.summy-reliquary-apocrypha.final_song.shift.3": "Damage taken by the {state|Injured} target +{value|%s%} (excluding Apoptosis {element|elemental damage})",
